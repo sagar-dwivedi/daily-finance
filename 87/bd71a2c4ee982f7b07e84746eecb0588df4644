@@ -1,0 +1,65 @@
+apps/web/package.json
+  s_2d73e153b7daed::t_729809b11b0972 16
+  s_2d73e153b7daed::t_c27a089f2a057a 15
+  s_2d73e153b7daed::t_9b3b258926d93c 19,24-26,31-37
+packages/application/src/index.ts
+  s_2d73e153b7daed::t_68b7139bd369fb 1
+tsconfig.json
+  s_2d73e153b7daed::t_68b7139bd369fb 6-8,12,14-19
+packages/domain/tsconfig.json
+  s_2d73e153b7daed::t_68b7139bd369fb 1-6
+apps/web/tsconfig.json
+  s_2d73e153b7daed::t_4c33f2b0c1451c 2-3
+apps/api/tsconfig.json
+  s_2d73e153b7daed::t_68b7139bd369fb 4-6,8-10
+package.json
+  s_2d73e153b7daed::t_804c63cce2446e 14-16
+  s_2d73e153b7daed::t_729809b11b0972 10-13
+packages/infrastructure/src/index.ts
+  s_2d73e153b7daed::t_68b7139bd369fb 1
+packages/application/tsconfig.json
+  s_2d73e153b7daed::t_68b7139bd369fb 1-6
+packages/contracts/tsconfig.json
+  s_2d73e153b7daed::t_68b7139bd369fb 1-6
+apps/api/src/index.ts
+  s_2d73e153b7daed::t_804c63cce2446e 3
+packages/contracts/package.json
+  s_2d73e153b7daed::t_68b7139bd369fb 8-9
+  s_2d73e153b7daed::t_729809b11b0972 10
+packages/contracts/src/index.ts
+  s_2d73e153b7daed::t_68b7139bd369fb 1
+packages/application/package.json
+  s_2d73e153b7daed::t_729809b11b0972 10
+  s_2d73e153b7daed::t_68b7139bd369fb 8-9
+packages/domain/package.json
+  s_2d73e153b7daed::t_729809b11b0972 10
+  s_2d73e153b7daed::t_68b7139bd369fb 8-9
+packages/infrastructure/tsconfig.json
+  s_2d73e153b7daed::t_68b7139bd369fb 1-6
+packages/domain/src/index.ts
+  s_2d73e153b7daed::t_68b7139bd369fb 1
+packages/infrastructure/package.json
+  s_2d73e153b7daed::t_68b7139bd369fb 8-9
+  s_2d73e153b7daed::t_729809b11b0972 10
+apps/api/package.json
+  s_2d73e153b7daed::t_68b7139bd369fb 11,14
+  s_2d73e153b7daed::t_729809b11b0972 8
+bun.lock
+  s_2d73e153b7daed::t_2294c2156d6ae1 7-9,15,18,24,29-31,36-42,97-100,123,125,127,131,133,157-160,345-348,353,379-418,475,479,485,529,541,543,545,571,577,597-599,629,667,709-710,761,809-811,833,835,837,839
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "87bd71a2c4ee982f7b07e84746eecb0588df4644",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwi <sagar.dwi@equitydatascience.com>"
+    }
+  }
+}
