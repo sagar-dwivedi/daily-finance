@@ -1,0 +1,70 @@
+.oxfmtrc.json
+  s_2d73e153b7daed::t_a4f684638fdb13 1,3-4,9
+  s_2d73e153b7daed::t_eee9b9bce4f13d 2,5-8
+apps/web/src/router.tsx
+  s_2d73e153b7daed::t_eee9b9bce4f13d 2
+apps/web/README.md
+  s_2d73e153b7daed::t_a4f684638fdb13 60,128,132
+tsconfig.json
+  s_2d73e153b7daed::t_a4f684638fdb13 6
+apps/api/README.md
+  s_2d73e153b7daed::t_a4f684638fdb13 4,6,12,14,19
+package.json
+  s_2d73e153b7daed::t_a4f684638fdb13 8,13-14,16-17
+  s_2d73e153b7daed::t_2e63b5d7f91c14 15
+  s_2d73e153b7daed::t_7b8000ff1e09f9 20-21
+  s_2d73e153b7daed::t_fdce7a0d559b93 22
+apps/web/src/routes/__root.tsx
+  s_2d73e153b7daed::t_eee9b9bce4f13d 1
+packages/contracts/tsconfig.json
+  s_2d73e153b7daed::t_a4f684638fdb13 3
+packages/application/src/index.ts
+  s_2d73e153b7daed::t_a4f684638fdb13 1
+packages/infrastructure/src/index.ts
+  s_2d73e153b7daed::t_a4f684638fdb13 1
+apps/api/tsconfig.json
+  s_2d73e153b7daed::t_a4f684638fdb13 4,6
+.oxlintrc.json
+  s_2d73e153b7daed::t_eee9b9bce4f13d 2-3
+  s_2d73e153b7daed::t_8af3c9a19b3d11 4-9,12-16
+  s_2d73e153b7daed::t_a4f684638fdb13 1,32
+  s_2d73e153b7daed::t_fdce7a0d559b93 10-11
+  s_2d73e153b7daed::t_69bf2ea2fb4e7f 17-31
+packages/application/tsconfig.json
+  s_2d73e153b7daed::t_a4f684638fdb13 3
+packages/domain/tsconfig.json
+  s_2d73e153b7daed::t_a4f684638fdb13 3
+apps/web/vite.config.ts
+  s_2d73e153b7daed::t_eee9b9bce4f13d 1,5
+apps/api/src/index.ts
+  s_2d73e153b7daed::t_eee9b9bce4f13d 6-7
+  s_2d73e153b7daed::t_a4f684638fdb13 1,3
+apps/web/tsconfig.json
+  s_2d73e153b7daed::t_503259c84256c5 3
+packages/domain/src/index.ts
+  s_2d73e153b7daed::t_a4f684638fdb13 1
+packages/contracts/src/index.ts
+  s_2d73e153b7daed::t_a4f684638fdb13 1
+packages/infrastructure/tsconfig.json
+  s_2d73e153b7daed::t_a4f684638fdb13 3
+apps/web/src/styles.css
+  s_2d73e153b7daed::t_a4f684638fdb13 1
+bun.lock
+  s_2d73e153b7daed::t_ba1800427f9797 8-10,179-254,379,381,383,385,387,389,391,393,395,397,399,401,403,567,569,591,613,615,619
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "6b7c0fbdbc55c24825bddda6088ab7c01c626db8",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwi <sagar.dwi@equitydatascience.com>"
+    }
+  }
+}
