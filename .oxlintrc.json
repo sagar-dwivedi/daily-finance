@@ -1,6 +1,14 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "import", "react", "jsx-a11y"],
+  "plugins": [
+    "eslint",
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import",
+    "react",
+    "jsx-a11y"
+  ],
   "categories": {
     "correctness": "error",
     "suspicious": "warn"
@@ -13,7 +21,13 @@
   "ignorePatterns": ["**/routeTree.gen.ts"],
   "rules": {
     "react/react-in-jsx-scope": "off",
-    "unicorn/require-module-specifiers": "off"
+    "unicorn/require-module-specifiers": "off",
+    "import/no-cycle": [
+      "error",
+      {
+        "maxDepth": 3
+      }
+    ]
   },
   "overrides": [
     {
