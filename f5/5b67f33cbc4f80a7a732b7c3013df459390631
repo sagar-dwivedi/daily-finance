@@ -1,0 +1,21 @@
+apps/web/tsconfig.json
+  s_2d73e153b7daed::t_6e4799850b4708 13-14
+tsconfig.json
+  s_2d73e153b7daed::t_6e4799850b4708 18-19
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "f55b67f33cbc4f80a7a732b7c3013df459390631",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwi <sagar.dwi@equitydatascience.com>"
+    }
+  }
+}
