@@ -1,0 +1,25 @@
+README.md
+  s_2d73e153b7daed::t_2752b13c419fee 3,7-11
+apps/api/README.md
+  s_2d73e153b7daed::t_2752b13c419fee 19
+apps/api/package.json
+  s_2d73e153b7daed::t_64b9cf37bad096 14
+bun.lock
+  s_2d73e153b7daed::t_609c661a9c67d2 21,379,381,383,385,387,389,391,393,619
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "4bca726407eed37bea20087b0bf468eb354b73eb",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwi <sagar.dwi@equitydatascience.com>"
+    }
+  }
+}
