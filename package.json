@@ -1,0 +1,17 @@
+
+{
+  "name": "daily-finance",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:web": "bun --cwd apps/web dev",
+    "dev:api": "bun --cwd apps/api dev",
+    "build:web": "bun --filter @daily-finance/web build",
+    "typecheck:web": "bun --filter @daily-finance/web typecheck",
+    "typecheck:api": "bun --filter @daily-finance/api typecheck"
+  }
+}
