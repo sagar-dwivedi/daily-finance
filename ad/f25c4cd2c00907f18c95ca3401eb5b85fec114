@@ -1,0 +1,24 @@
+.zed/settings.json
+  s_2d73e153b7daed::t_303d3715fc7afd 1-120
+apps/web/README.md
+  s_2d73e153b7daed::t_4562e59d2e3ceb 35,38-41
+.oxlintrc.json
+  s_2d73e153b7daed::t_7e01518f7fe0eb 24-30
+  s_2d73e153b7daed::t_6ff505d6454d0c 3-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "adf25c4cd2c00907f18c95ca3401eb5b85fec114",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwi <sagar.dwi@equitydatascience.com>"
+    }
+  }
+}
