@@ -3,7 +3,11 @@
   "semi": false,
   "singleQuote": true,
   "printWidth": 80,
-  "sortImports": true,
-  "sortTailwindcss": true,
+  "sortImports": {
+    "internalPattern": ["~/", "@/", "#", "@daily-finance/"]
+  },
+  "sortTailwindcss": {
+    "stylesheet": "./apps/web/src/styles.css"
+  },
   "ignorePatterns": ["bun.lock", "**/routeTree.gen.ts"]
 }
