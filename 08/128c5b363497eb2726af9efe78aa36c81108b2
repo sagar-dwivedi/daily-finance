@@ -1,0 +1,20 @@
+.oxfmtrc.json
+  s_2d73e153b7daed::t_e537cd26a16003 6-8
+  s_2d73e153b7daed::t_4755a1ac81b17c 9-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "08128c5b363497eb2726af9efe78aa36c81108b2",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwi <sagar.dwi@equitydatascience.com>"
+    }
+  }
+}
