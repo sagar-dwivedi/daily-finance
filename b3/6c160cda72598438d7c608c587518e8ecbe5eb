@@ -1,0 +1,25 @@
+packages/domain/tsconfig.json
+  s_2d73e153b7daed::t_ba31fa78530a0a 4-6
+packages/domain/src/account/account.test.ts
+  s_2d73e153b7daed::t_cb587903c30568 24
+package.json
+  s_2d73e153b7daed::t_ba31fa78530a0a 21
+bun.lock
+  s_2d73e153b7daed::t_bfae8cad417879 8
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "b36c160cda72598438d7c608c587518e8ecbe5eb",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
