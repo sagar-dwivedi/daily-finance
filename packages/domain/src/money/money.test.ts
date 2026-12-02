@@ -38,3 +38,19 @@ test('isPositive', () => {
   expect(Money.isPositive(Money.create(0, 'EUR'))).toBe(false)
   expect(Money.isPositive(Money.create(-1, 'EUR'))).toBe(false)
 })
+
+test('rejects unsupported currencies at runtime', () => {
+  // @ts-expect-error simulating untyped input
+  expect(code(() => Money.create(100, 'XYZ'))).toBe('INVALID_MONEY')
+})
+
+test('add and subtract reject results outside the safe integer range', () => {
+  const max = Money.create(Number.MAX_SAFE_INTEGER, 'INR')
+  const min = Money.create(-Number.MAX_SAFE_INTEGER, 'INR')
+  const one = Money.create(1, 'INR')
+  expect(code(() => Money.add(max, one))).toBe('INVALID_MONEY')
+  expect(code(() => Money.subtract(min, one))).toBe('INVALID_MONEY')
+  expect(Money.add(max, Money.create(0, 'INR')).amount).toBe(
+    Number.MAX_SAFE_INTEGER,
+  )
+})

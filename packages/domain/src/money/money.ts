@@ -1,6 +1,11 @@
 import { DomainError } from '../errors'
 
-export type Currency = 'INR' | 'USD' | 'EUR'
+export const CURRENCIES = ['INR', 'USD', 'EUR'] as const
+export type Currency = (typeof CURRENCIES)[number]
+
+function isCurrency(value: string): value is Currency {
+  return (CURRENCIES as readonly string[]).includes(value)
+}
 
 /** `amount` is in minor units (e.g. paise, cents), always a safe integer. */
 export type Money = Readonly<{
@@ -19,6 +24,11 @@ function assertSameCurrency(a: Money, b: Money): void {
 
 export const Money = {
   create(amount: number, currency: Currency): Money {
+    // Runtime guard: callers outside TypeScript can pass any string.
+    if (!isCurrency(currency)) {
+      throw new DomainError('INVALID_MONEY', 'Unsupported currency')
+    }
+
     if (!Number.isSafeInteger(amount)) {
       throw new DomainError(
         'INVALID_MONEY',
