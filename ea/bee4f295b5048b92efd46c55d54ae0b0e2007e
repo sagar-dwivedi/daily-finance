@@ -1,0 +1,55 @@
+packages/domain/src/money/money.ts
+  s_2d73e153b7daed::t_ca31c380930584 3-8,11,19,23,27
+packages/domain/src/index.ts
+  s_2d73e153b7daed::t_e61fb693b86964 4
+package.json
+  s_2d73e153b7daed::t_9ec0cfb2325ddb 24
+packages/domain/src/temporal.d.ts
+  s_2d73e153b7daed::t_c2cd128d23d52b 1-3
+tsconfig.json
+  s_2d73e153b7daed::t_b6913ea92bc8e2 6
+packages/domain/src/money/money.test.ts
+  s_2d73e153b7daed::t_ca31c380930584 16-17,23-24,30-32,36-38
+  s_2d73e153b7daed::t_4fcdf3d05b2dc8 15,18-19,41
+packages/domain/src/account/account.test.ts
+  s_2d73e153b7daed::t_ca31c380930584 19,26
+apps/web/tsconfig.json
+  s_2d73e153b7daed::t_b6913ea92bc8e2 10
+packages/domain/src/errors.ts
+  s_2d73e153b7daed::t_e61fb693b86964 4
+packages/domain/src/transaction/transaction.ts
+  s_2d73e153b7daed::t_4fcdf3d05b2dc8 152
+  s_2d73e153b7daed::t_9881900af084b2 13-14,18
+  s_2d73e153b7daed::t_385ebb9b525508 28,30,32,34,52,68,81,88-90,129,134,137
+  s_2d73e153b7daed::t_06a4b3f3f9226c 110-114,118
+  s_2d73e153b7daed::t_e61fb693b86964 1-12,15-17,19-27,29,31,33,35-51,53-67,69-80,82-87,91-109,115-117,119-128,130-133,135-136,138-141,144,149,153-154
+  s_2d73e153b7daed::t_a5a8456d6d3c15 145,150-151
+  s_2d73e153b7daed::t_ca31c380930584 142-143,146-148
+packages/domain/src/transaction/transaction.test.ts
+  s_2d73e153b7daed::t_06a4b3f3f9226c 19-21,52-54,62,103-104,120
+  s_2d73e153b7daed::t_4fcdf3d05b2dc8 71,74,114
+  s_2d73e153b7daed::t_e61fb693b86964 1-18,22-28,30-42,44-51,55-61,63-66,68-70,72-73,75-84,86-97,99-102,105-113,115-119,124-134,136-151
+  s_2d73e153b7daed::t_ee38d89fdbb15e 121-123
+  s_2d73e153b7daed::t_9881900af084b2 152-153,156
+  s_2d73e153b7daed::t_6c70577847ebbb 157-289
+  s_2d73e153b7daed::t_bd6fb633c512f9 154-155
+  s_2d73e153b7daed::t_ca31c380930584 29,43,67,85,98,135
+bun.lock
+  s_2d73e153b7daed::t_0599a4bf5a13de 11,178,180,182,184,186,188,190,192,194,196,198,200,202,204,206,208,210,212,214,216,218,220,222,224,226,228,230,232,234,236,238,240,242,244,246,248,250,252,378,380,382,384,386,388,390,392,444,566,568,610-611,620,636
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "eabee4f295b5048b92efd46c55d54ae0b0e2007e",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
