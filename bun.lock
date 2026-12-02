@@ -5,6 +5,7 @@
     "": {
       "name": "daily-finance",
       "devDependencies": {
+        "@types/bun": "^1.4.5",
         "oxfmt": "^0.80.0",
         "oxlint": "^1.95.0",
         "tsrs": "^7.1.0-beta.tsrs6",
@@ -16,9 +17,6 @@
       "version": "0.0.1",
       "dependencies": {
         "elysia": "^1.4.0",
-      },
-      "devDependencies": {
-        "@types/bun": "^1.4.5",
       },
     },
     "apps/web": {

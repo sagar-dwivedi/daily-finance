@@ -5,13 +5,14 @@ export type AccountId = string & { readonly __brand: 'AccountId' }
 
 export const AccountId = {
   of(value: string): AccountId {
-    if (!value.trim()) {
+    const normalized = value.trim()
+
+    if (!normalized) {
       throw new DomainError('INVALID_ACCOUNT', 'Account id cannot be empty')
     }
 
-    // Branded ids can only be created via a cast, validated above.
     // oxlint-disable-next-line typescript/no-unsafe-type-assertion
-    return value as AccountId
+    return normalized as AccountId
   },
 }
 

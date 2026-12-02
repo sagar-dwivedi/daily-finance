@@ -21,7 +21,7 @@ const input = {
 
 test('creates an active account with a trimmed name', () => {
   expect(Account.create(input)).toEqual({
-    id: 'acc-1',
+    id: AccountId.of('acc-1'),
     name: 'Savings',
     openingBalance: { amount: 5000, currency: 'INR' },
     archived: false,
