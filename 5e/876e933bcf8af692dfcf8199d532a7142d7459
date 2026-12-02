@@ -1,0 +1,21 @@
+packages/domain/src/money/money.ts
+  s_2d73e153b7daed::t_c3ca683531657a 3-8,27-31
+packages/domain/src/money/money.test.ts
+  s_2d73e153b7daed::t_c3ca683531657a 41-56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "5e876e933bcf8af692dfcf8199d532a7142d7459",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
