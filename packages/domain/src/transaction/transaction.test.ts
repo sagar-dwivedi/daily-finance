@@ -1,0 +1,289 @@
+import { expect, test } from 'bun:test'
+
+import { AccountId } from '../account/account'
+import { DomainError } from '../errors'
+import { Money } from '../money/money'
+import { Transaction, TransactionId } from './transaction'
+
+const code = (fn: () => unknown) => {
+  try {
+    fn()
+  } catch (e) {
+    return e instanceof DomainError ? e.code : 'OTHER'
+  }
+  return 'NONE'
+}
+
+const cash = AccountId.of('cash')
+const bank = AccountId.of('bank')
+const now = Temporal.Instant.from('2026-01-10T10:00:00Z')
+const later = Temporal.Instant.from('2026-01-11T10:00:00Z')
+const occurredAt = Temporal.Instant.from('2026-01-09T00:00:00Z')
+
+const expense = () =>
+  Transaction.create(
+    {
+      type: 'expense',
+      id: TransactionId.of('t1'),
+      accountId: cash,
+      amount: Money.create(500),
+      description: '  lunch ',
+      occurredAt,
+    },
+    now,
+  )
+
+const transfer = () =>
+  Transaction.create(
+    {
+      type: 'transfer',
+      id: TransactionId.of('t2'),
+      fromAccountId: cash,
+      toAccountId: bank,
+      amount: Money.create(2000),
+      occurredAt,
+    },
+    now,
+  )
+
+test('create sets timestamps and normalizes the description', () => {
+  const tx = expense()
+  expect(tx.description).toBe('lunch')
+  expect(tx.createdAt.equals(now)).toBe(true)
+  expect(tx.updatedAt.equals(now)).toBe(true)
+  expect(tx.occurredAt.equals(occurredAt)).toBe(true)
+  expect(tx.deletedAt).toBeUndefined()
+})
+
+test('blank description becomes undefined', () => {
+  expect(transfer().description).toBeUndefined()
+})
+
+test('rejects non-positive amounts, blank id, same-account transfer', () => {
+  const base = {
+    type: 'income',
+    id: TransactionId.of('t'),
+    accountId: cash,
+    amount: Money.create(100),
+    occurredAt,
+  } as const
+  expect(
+    code(() => Transaction.create({ ...base, amount: Money.create(0) }, now)),
+  ).toBe('INVALID_TRANSACTION')
+  expect(
+    code(() => Transaction.create({ ...base, amount: Money.create(-1) }, now)),
+  ).toBe('INVALID_TRANSACTION')
+  expect(code(() => TransactionId.of(' '))).toBe('INVALID_TRANSACTION')
+  expect(
+    code(() =>
+      Transaction.create(
+        {
+          type: 'transfer',
+          id: TransactionId.of('t'),
+          fromAccountId: cash,
+          toAccountId: cash,
+          amount: Money.create(1),
+          occurredAt,
+        },
+        now,
+      ),
+    ),
+  ).toBe('INVALID_TRANSACTION')
+})
+
+test('update changes fields, bumps updatedAt, keeps identity', () => {
+  const tx = expense()
+  const updated = Transaction.update(
+    tx,
+    { amount: Money.create(300), description: undefined },
+    later,
+  )
+  expect(updated.amount.amount).toBe(300)
+  expect(updated.description).toBeUndefined()
+  expect(updated.updatedAt.equals(later)).toBe(true)
+  expect(updated.createdAt.equals(now)).toBe(true)
+  expect(updated.id).toBe(tx.id)
+  expect(updated.type).toBe('expense')
+  expect(tx.amount.amount).toBe(500)
+})
+
+test('update without description keeps it; invalid changes are rejected', () => {
+  const tx = expense()
+  expect(Transaction.update(tx, {}, later).description).toBe('lunch')
+  expect(
+    code(() => Transaction.update(tx, { amount: Money.create(0) }, later)),
+  ).toBe('INVALID_TRANSACTION')
+})
+
+test('remove soft-deletes, is idempotent, and blocks updates', () => {
+  const removed = Transaction.remove(expense(), later)
+  expect(removed.deletedAt?.equals(later)).toBe(true)
+  expect(
+    Transaction.remove(removed, Temporal.Instant.from('2027-01-01T00:00:00Z')),
+  ).toBe(removed)
+  expect(code(() => Transaction.update(removed, {}, later))).toBe(
+    'INVALID_TRANSACTION',
+  )
+})
+
+test('effectOn gives the signed balance effect per account', () => {
+  const income = Transaction.create(
+    {
+      type: 'income',
+      id: TransactionId.of('t3'),
+      accountId: cash,
+      amount: Money.create(5000),
+      occurredAt,
+    },
+    now,
+  )
+  expect(Transaction.effectOn(income, cash).amount).toBe(5000)
+  expect(Transaction.effectOn(expense(), cash).amount).toBe(-500)
+  expect(Transaction.effectOn(expense(), bank).amount).toBe(0)
+  expect(Transaction.effectOn(transfer(), cash).amount).toBe(-2000)
+  expect(Transaction.effectOn(transfer(), bank).amount).toBe(2000)
+  expect(Transaction.effectOn(transfer(), AccountId.of('x')).amount).toBe(0)
+})
+
+test('deleted transactions have no effect', () => {
+  const removed = Transaction.remove(expense(), later)
+  expect(Transaction.effectOn(removed, cash).amount).toBe(0)
+})
+
+test('ids are trimmed', () => {
+  expect(String(TransactionId.of('  tx-1 '))).toBe('tx-1')
+  expect(String(AccountId.of('  acc-1 '))).toBe('acc-1')
+})
+
+const income = (id: string, account: AccountId, amount: number) =>
+  Transaction.create(
+    {
+      type: 'income',
+      id: TransactionId.of(id),
+      accountId: account,
+      amount: Money.create(amount),
+      occurredAt,
+    },
+    now,
+  )
+
+// Balance = opening balance + sum of effects (what the application layer does).
+const balance = (
+  opening: number,
+  account: AccountId,
+  txs: readonly Transaction[],
+) =>
+  txs.reduce(
+    (sum, tx) => Money.add(sum, Transaction.effectOn(tx, account)),
+    Money.create(opening),
+  ).amount
+
+test('income only increases its own account', () => {
+  const tx = income('i1', cash, 5000)
+  expect(Transaction.effectOn(tx, cash).amount).toBe(5000)
+  expect(Transaction.effectOn(tx, bank).amount).toBe(0)
+})
+
+test('balances from opening plus effects across a mixed history', () => {
+  const txs = [
+    income('i1', cash, 10000),
+    expense(), // cash -500
+    transfer(), // cash -2000, bank +2000
+  ]
+  expect(balance(1000, cash, txs)).toBe(1000 + 10000 - 500 - 2000)
+  expect(balance(0, bank, txs)).toBe(2000)
+})
+
+test('a transfer moves money without changing the total', () => {
+  const tx = transfer()
+  const total =
+    Transaction.effectOn(tx, cash).amount +
+    Transaction.effectOn(tx, bank).amount
+  expect(total).toBe(0)
+})
+
+test('deleted income and transfers have no effect on any account', () => {
+  const deletedIncome = Transaction.remove(income('i2', cash, 700), later)
+  const deletedTransfer = Transaction.remove(transfer(), later)
+  expect(Transaction.effectOn(deletedIncome, cash).amount).toBe(0)
+  expect(Transaction.effectOn(deletedTransfer, cash).amount).toBe(0)
+  expect(Transaction.effectOn(deletedTransfer, bank).amount).toBe(0)
+  expect(balance(1000, cash, [deletedIncome, deletedTransfer])).toBe(1000)
+})
+
+test('updating a deleted transaction fails even with real changes', () => {
+  const removed = Transaction.remove(expense(), later)
+  expect(
+    code(() =>
+      Transaction.update(removed, { amount: Money.create(900) }, later),
+    ),
+  ).toBe('INVALID_TRANSACTION')
+})
+
+test('removing twice keeps the original deletion time', () => {
+  const once = Transaction.remove(expense(), later)
+  const twice = Transaction.remove(
+    once,
+    Temporal.Instant.from('2030-01-01T00:00:00Z'),
+  )
+  expect(twice).toBe(once)
+  expect(twice.deletedAt?.equals(later)).toBe(true)
+  expect(twice.updatedAt.equals(later)).toBe(true)
+})
+
+test('non-positive amounts are rejected for every type and on update', () => {
+  for (const amount of [0, -1, -500]) {
+    expect(
+      code(() =>
+        Transaction.create(
+          {
+            type: 'expense',
+            id: TransactionId.of('e'),
+            accountId: cash,
+            amount: Money.create(amount),
+            occurredAt,
+          },
+          now,
+        ),
+      ),
+    ).toBe('INVALID_TRANSACTION')
+    expect(
+      code(() =>
+        Transaction.create(
+          {
+            type: 'transfer',
+            id: TransactionId.of('x'),
+            fromAccountId: cash,
+            toAccountId: bank,
+            amount: Money.create(amount),
+            occurredAt,
+          },
+          now,
+        ),
+      ),
+    ).toBe('INVALID_TRANSACTION')
+    expect(
+      code(() =>
+        Transaction.update(expense(), { amount: Money.create(amount) }, later),
+      ),
+    ).toBe('INVALID_TRANSACTION')
+  }
+})
+
+test('same-account transfers are rejected regardless of amount size', () => {
+  expect(
+    code(() =>
+      Transaction.create(
+        {
+          type: 'transfer',
+          id: TransactionId.of('t'),
+          fromAccountId: bank,
+          toAccountId: bank,
+          amount: Money.create(1_000_000),
+          occurredAt,
+        },
+        now,
+      ),
+    ),
+  ).toBe('INVALID_TRANSACTION')
+})

@@ -1,34 +1,14 @@
 import { DomainError } from '../errors'
 
-export const CURRENCIES = ['INR', 'USD', 'EUR'] as const
-export type Currency = (typeof CURRENCIES)[number]
-
-function isCurrency(value: string): value is Currency {
-  return (CURRENCIES as readonly string[]).includes(value)
-}
-
-/** `amount` is in minor units (e.g. paise, cents), always a safe integer. */
-export type Money = Readonly<{
-  amount: number
-  currency: Currency
-}>
-
-function assertSameCurrency(a: Money, b: Money): void {
-  if (a.currency !== b.currency) {
-    throw new DomainError(
-      'CURRENCY_MISMATCH',
-      `Cannot combine ${a.currency} with ${b.currency}`,
-    )
-  }
-}
+/**
+ * Indian rupees in paise (minor units), always a safe integer.
+ * Single currency by design; add a currency field only if multi-currency
+ * support is ever needed.
+ */
+export type Money = Readonly<{ amount: number }>
 
 export const Money = {
-  create(amount: number, currency: Currency): Money {
-    // Runtime guard: callers outside TypeScript can pass any string.
-    if (!isCurrency(currency)) {
-      throw new DomainError('INVALID_MONEY', 'Unsupported currency')
-    }
-
+  create(amount: number): Money {
     if (!Number.isSafeInteger(amount)) {
       throw new DomainError(
         'INVALID_MONEY',
@@ -36,17 +16,15 @@ export const Money = {
       )
     }
 
-    return { amount, currency }
+    return { amount }
   },
 
   add(a: Money, b: Money): Money {
-    assertSameCurrency(a, b)
-    return Money.create(a.amount + b.amount, a.currency)
+    return Money.create(a.amount + b.amount)
   },
 
   subtract(a: Money, b: Money): Money {
-    assertSameCurrency(a, b)
-    return Money.create(a.amount - b.amount, a.currency)
+    return Money.create(a.amount - b.amount)
   },
 
   isPositive(money: Money): boolean {

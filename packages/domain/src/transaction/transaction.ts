@@ -1,0 +1,154 @@
+import type { AccountId } from '../account/account'
+import { DomainError } from '../errors'
+import { Money } from '../money/money'
+
+export type TransactionId = string & { readonly __brand: 'TransactionId' }
+
+function invalid(message: string): never {
+  throw new DomainError('INVALID_TRANSACTION', message)
+}
+
+export const TransactionId = {
+  of(value: string): TransactionId {
+    const id = value.trim()
+    if (!id) invalid('Transaction id cannot be empty')
+
+    // Branded ids can only be created via a cast, validated above.
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+    return id as TransactionId
+  },
+}
+
+type Base = Readonly<{
+  id: TransactionId
+  /** Always positive; direction comes from `type`. */
+  amount: Money
+  description?: string
+  /** When the event happened (user-supplied). */
+  occurredAt: Temporal.Instant
+  /** When it was recorded. */
+  createdAt: Temporal.Instant
+  /** Last edit; equals `createdAt` until edited. */
+  updatedAt: Temporal.Instant
+  /** Soft delete; absent means active. */
+  deletedAt?: Temporal.Instant
+}>
+
+export type Income = Base & Readonly<{ type: 'income'; accountId: AccountId }>
+export type Expense = Base & Readonly<{ type: 'expense'; accountId: AccountId }>
+export type Transfer = Base &
+  Readonly<{
+    type: 'transfer'
+    fromAccountId: AccountId
+    toAccountId: AccountId
+  }>
+
+export type Transaction = Income | Expense | Transfer
+
+type Common = Readonly<{
+  id: TransactionId
+  amount: Money
+  description?: string
+  occurredAt: Temporal.Instant
+}>
+
+export type NewTransaction = Common &
+  (
+    | Readonly<{ type: 'income' | 'expense'; accountId: AccountId }>
+    | Readonly<{
+        type: 'transfer'
+        fromAccountId: AccountId
+        toAccountId: AccountId
+      }>
+  )
+
+export type TransactionChanges = Readonly<{
+  amount?: Money
+  description?: string
+  occurredAt?: Temporal.Instant
+}>
+
+function assertPositive(amount: Money): void {
+  if (!Money.isPositive(amount)) invalid('Amount must be positive')
+}
+
+function normalize(description: string | undefined): string | undefined {
+  const trimmed = description?.trim()
+  return trimmed ? trimmed : undefined
+}
+
+export const Transaction = {
+  create(input: NewTransaction, now: Temporal.Instant): Transaction {
+    assertPositive(input.amount)
+
+    const base = {
+      id: input.id,
+      amount: input.amount,
+      description: normalize(input.description),
+      occurredAt: input.occurredAt,
+      createdAt: now,
+      updatedAt: now,
+    }
+
+    if (input.type === 'transfer') {
+      if (input.fromAccountId === input.toAccountId) {
+        invalid('Transfer accounts must be different')
+      }
+
+      return {
+        ...base,
+        type: 'transfer',
+        fromAccountId: input.fromAccountId,
+        toAccountId: input.toAccountId,
+      }
+    }
+
+    return { ...base, type: input.type, accountId: input.accountId }
+  },
+
+  /** Cannot change `id`, `type` or `createdAt`; recreate to change the type. */
+  update(
+    tx: Transaction,
+    changes: TransactionChanges,
+    now: Temporal.Instant,
+  ): Transaction {
+    if (tx.deletedAt) invalid('Cannot update a deleted transaction')
+
+    const amount = changes.amount ?? tx.amount
+    const occurredAt = changes.occurredAt ?? tx.occurredAt
+    assertPositive(amount)
+
+    return {
+      ...tx,
+      amount,
+      occurredAt,
+      description:
+        'description' in changes
+          ? normalize(changes.description)
+          : tx.description,
+      updatedAt: now,
+    }
+  },
+
+  /** Idempotent: removing a deleted transaction returns it unchanged. */
+  remove(tx: Transaction, now: Temporal.Instant): Transaction {
+    if (tx.deletedAt) return tx
+
+    return { ...tx, deletedAt: now, updatedAt: now }
+  },
+
+  /** Signed effect on an account's balance; zero if deleted or unaffected. */
+  effectOn(tx: Transaction, accountId: AccountId): Money {
+    const { amount } = tx.amount
+    if (tx.deletedAt) return Money.create(0)
+
+    if (tx.type === 'transfer') {
+      if (tx.fromAccountId === accountId) return Money.create(-amount)
+      if (tx.toAccountId === accountId) return Money.create(amount)
+      return Money.create(0)
+    }
+
+    const sign = tx.type === 'income' ? 1 : -1
+    return Money.create(tx.accountId === accountId ? sign * amount : 0)
+  },
+}

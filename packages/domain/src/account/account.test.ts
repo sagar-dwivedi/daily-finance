@@ -16,14 +16,14 @@ const code = (fn: () => unknown) => {
 const input = {
   id: AccountId.of('acc-1'),
   name: '  Savings ',
-  openingBalance: Money.create(5000, 'INR'),
+  openingBalance: Money.create(5000),
 }
 
 test('creates an active account with a trimmed name', () => {
   expect(Account.create(input)).toEqual({
     id: AccountId.of('acc-1'),
     name: 'Savings',
-    openingBalance: { amount: 5000, currency: 'INR' },
+    openingBalance: { amount: 5000 },
     archived: false,
   })
 })

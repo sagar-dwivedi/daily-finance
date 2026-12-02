@@ -16,7 +16,6 @@ export const AccountId = {
   },
 }
 
-/** The account's currency is its opening balance's currency. */
 export type Account = Readonly<{
   id: AccountId
   name: string

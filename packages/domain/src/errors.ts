@@ -1,7 +1,7 @@
 export type DomainErrorCode =
   | 'INVALID_MONEY'
-  | 'CURRENCY_MISMATCH'
   | 'INVALID_ACCOUNT'
+  | 'INVALID_TRANSACTION'
 
 export class DomainError extends Error {
   constructor(
