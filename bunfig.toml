@@ -1,0 +1,3 @@
+[install]
+# Always resolve packages over HTTPS, whatever a user-level .npmrc says.
+registry = "https://registry.npmjs.org/"
