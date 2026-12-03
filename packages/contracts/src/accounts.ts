@@ -17,3 +17,10 @@ export const AccountResponse = t.Object({
 export const AccountListResponse = t.Array(AccountResponse)
 
 export type AccountResponse = UnwrapSchema<typeof AccountResponse>
+
+export const AccountBalanceResponse = t.Object({
+  accountId: t.String(),
+  balance: Paise,
+})
+
+export type AccountBalanceResponse = UnwrapSchema<typeof AccountBalanceResponse>

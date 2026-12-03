@@ -46,4 +46,8 @@ export const Account = {
   archive(account: Account): Account {
     return { ...account, archived: true }
   },
+
+  unarchive(account: Account): Account {
+    return { ...account, archived: false }
+  },
 }

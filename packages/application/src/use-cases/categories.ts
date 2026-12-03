@@ -35,3 +35,28 @@ export function listCategories(
 ): Promise<Category[]> {
   return deps.categories.list(filter)
 }
+
+async function requireCategory(deps: Deps, id: string): Promise<Category> {
+  const category = await deps.categories.findById(CategoryId.of(id))
+  if (!category)
+    throw new ApplicationError('NOT_FOUND', `Category ${id} not found`)
+  return category
+}
+
+export async function archiveCategory(
+  deps: Deps,
+  input: { id: string },
+): Promise<Category> {
+  const archived = Category.archive(await requireCategory(deps, input.id))
+  await deps.categories.save(archived)
+  return archived
+}
+
+export async function unarchiveCategory(
+  deps: Deps,
+  input: { id: string },
+): Promise<Category> {
+  const restored = Category.unarchive(await requireCategory(deps, input.id))
+  await deps.categories.save(restored)
+  return restored
+}

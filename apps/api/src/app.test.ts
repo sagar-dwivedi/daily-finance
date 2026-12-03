@@ -339,7 +339,12 @@ describe('OpenAPI docs', () => {
 
     expect(Object.keys(doc.paths).toSorted()).toEqual([
       '/accounts',
+      '/accounts/{id}/archive',
+      '/accounts/{id}/balance',
+      '/accounts/{id}/unarchive',
       '/categories',
+      '/categories/{id}/archive',
+      '/categories/{id}/unarchive',
       '/transactions',
       '/transactions/{id}',
     ])
@@ -378,5 +383,48 @@ describe('server options', () => {
     } finally {
       await server.stop()
     }
+  })
+})
+
+describe('balances and archiving', () => {
+  test('balance follows transactions; archiving blocks new ones; unarchive restores', async () => {
+    const acct = idOf(
+      await call('POST', '/accounts', {
+        name: 'Lifecycle',
+        openingBalance: 100,
+      }),
+    )
+    const expense = await call('POST', '/transactions', {
+      type: 'expense',
+      amount: 30,
+      accountId: acct,
+      occurredAt: '2026-01-05T00:00:00Z',
+    })
+    expect(expense.status).toBe(201)
+
+    expect(await call('GET', `/accounts/${acct}/balance`)).toEqual({
+      status: 200,
+      body: { accountId: acct, balance: 70 },
+    })
+
+    const archived = await call('POST', `/accounts/${acct}/archive`)
+    expect(archived.body).toMatchObject({ id: acct, archived: true })
+    const blocked = await call('POST', '/transactions', {
+      type: 'income',
+      amount: 5,
+      accountId: acct,
+      occurredAt: '2026-01-06T00:00:00Z',
+    })
+    expect(blocked.status).toBe(422)
+    expect(blocked.body).toMatchObject({ error: { code: 'RULE_VIOLATION' } })
+
+    const restored = await call('POST', `/accounts/${acct}/unarchive`)
+    expect(restored.body).toMatchObject({ id: acct, archived: false })
+  })
+
+  test('unknown accounts and categories are 404', async () => {
+    expect((await call('GET', '/accounts/nope/balance')).status).toBe(404)
+    expect((await call('POST', '/accounts/nope/archive')).status).toBe(404)
+    expect((await call('POST', '/categories/nope/archive')).status).toBe(404)
   })
 })
