@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 
 import { apiGet } from '#/lib/api'
 import { formatDate } from '#/lib/dates'
+import { noStore } from '#/lib/no-store'
 import type {
   AccountBalanceResponse,
   AccountResponse,
@@ -47,6 +48,7 @@ function describe(
 
 export const getDashboard = createServerFn({ method: 'GET' }).handler(
   async (): Promise<DashboardData> => {
+    noStore()
     const all = await apiGet<AccountResponse[]>('/accounts')
     const active = all.filter((account) => !account.archived)
     const names = new Map(all.map((a) => [a.id, a.name] as const))

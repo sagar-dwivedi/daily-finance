@@ -8,8 +8,10 @@ import {
   getTransactionForEdit,
 } from '#/features/transactions/server'
 import { TransactionForm } from '#/features/transactions/TransactionForm'
+import { NO_STORE } from '#/lib/no-store'
 
 export const Route = createFileRoute('/transactions/$id')({
+  headers: () => ({ 'Cache-Control': NO_STORE }),
   loader: async ({ params }) => {
     const [initial, options] = await Promise.all([
       getTransactionForEdit({ data: { id: params.id } }),

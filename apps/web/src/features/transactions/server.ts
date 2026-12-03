@@ -2,6 +2,7 @@ import { createServerFn } from '@tanstack/react-start'
 
 import { apiDelete, apiGet, apiPatch, apiPost } from '#/lib/api'
 import { dayAfter, dayStart, todayInput } from '#/lib/dates'
+import { noStore } from '#/lib/no-store'
 import type {
   AccountResponse,
   CategoryResponse,
@@ -40,6 +41,7 @@ async function loadNames() {
 /** Options for the form and the filters: accounts and categories, archived included. */
 export const getFormOptions = createServerFn({ method: 'GET' }).handler(
   async (): Promise<FormOptions> => {
+    noStore()
     const { accounts, categories } = await loadNames()
     return toFormOptions(todayInput(), accounts, categories)
   },
@@ -49,6 +51,7 @@ export const getFormOptions = createServerFn({ method: 'GET' }).handler(
 export const listTransactions = createServerFn({ method: 'GET' })
   .validator((filters: TransactionFilters) => filters)
   .handler(async ({ data }): Promise<TransactionRow[]> => {
+    noStore()
     const params = new URLSearchParams()
     if (data.from) params.set('from', dayStart(data.from))
     if (data.to) params.set('to', dayAfter(data.to))
@@ -68,6 +71,7 @@ export const listTransactions = createServerFn({ method: 'GET' })
 export const getTransactionForEdit = createServerFn({ method: 'GET' })
   .validator((input: { id: string }) => input)
   .handler(async ({ data }): Promise<TransactionDraft> => {
+    noStore()
     const tx = await apiGet<TransactionResponse>(`/transactions/${data.id}`)
     return toDraft(tx)
   })
@@ -75,6 +79,7 @@ export const getTransactionForEdit = createServerFn({ method: 'GET' })
 export const createTransaction = createServerFn({ method: 'POST' })
   .validator((input: NewTransaction) => input)
   .handler(async ({ data }) => {
+    noStore()
     const tx = await apiPost<TransactionResponse>(
       '/transactions',
       toCreateBody(data),
@@ -85,6 +90,7 @@ export const createTransaction = createServerFn({ method: 'POST' })
 export const updateTransaction = createServerFn({ method: 'POST' })
   .validator((input: EditTransaction) => input)
   .handler(async ({ data }) => {
+    noStore()
     const tx = await apiPatch<TransactionResponse>(
       `/transactions/${data.id}`,
       toEditBody(data),
@@ -95,6 +101,7 @@ export const updateTransaction = createServerFn({ method: 'POST' })
 export const deleteTransaction = createServerFn({ method: 'POST' })
   .validator((input: { id: string }) => input)
   .handler(async ({ data }) => {
+    noStore()
     await apiDelete(`/transactions/${data.id}`)
     return { id: data.id }
   })

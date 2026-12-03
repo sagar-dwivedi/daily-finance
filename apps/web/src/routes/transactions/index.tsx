@@ -9,6 +9,7 @@ import {
 } from '#/features/transactions/server'
 import { TransactionsView } from '#/features/transactions/TransactionsView'
 import type { TransactionFilters, TxKind } from '#/features/transactions/types'
+import { NO_STORE } from '#/lib/no-store'
 
 const KINDS: readonly TxKind[] = ['income', 'expense', 'transfer']
 
@@ -17,6 +18,7 @@ function text(value: unknown): string | undefined {
 }
 
 export const Route = createFileRoute('/transactions/')({
+  headers: () => ({ 'Cache-Control': NO_STORE }),
   validateSearch: (search: Record<string, unknown>): TransactionFilters => {
     const type = text(search.type)
     return {

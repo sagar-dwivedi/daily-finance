@@ -5,8 +5,10 @@ import {
 
 import { DashboardView } from '#/features/dashboard/DashboardView'
 import { getDashboard } from '#/features/dashboard/server'
+import { NO_STORE } from '#/lib/no-store'
 
 export const Route = createFileRoute('/')({
+  headers: () => ({ 'Cache-Control': NO_STORE }),
   loader: () => getDashboard(),
   component: Dashboard,
   errorComponent: DashboardError,
