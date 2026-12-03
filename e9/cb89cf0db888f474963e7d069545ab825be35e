@@ -1,0 +1,57 @@
+apps/web/src/lib/dates.ts
+  s_2d73e153b7daed::t_b26d2b11042a29 1-2,4-6,9,13-37
+apps/web/src/features/transactions/types.ts
+  s_2d73e153b7daed::t_203a0dadf4eadf 1-64
+apps/web/src/lib/api.ts
+  s_2d73e153b7daed::t_b26d2b11042a29 18,20-24,27-32,43,48-49,56-62
+apps/web/src/routes/transactions/$id.tsx
+  s_2d73e153b7daed::t_e2ba6bd89b2193 1-4,21,27-36
+  s_2d73e153b7daed::t_ee47347514c4cc 5-20,22-26,37
+apps/web/src/routes/transactions/new.tsx
+  s_2d73e153b7daed::t_ee47347514c4cc 1-13
+apps/web/src/routeTree.gen.ts
+  s_2d73e153b7daed::t_ee47347514c4cc 13-15,22-36,40-42,46-48,53-55,59,61-67,72-74,86-106,112-114
+apps/web/src/features/transactions/mapping.ts
+  s_2d73e153b7daed::t_ee47347514c4cc 1-116
+apps/web/src/features/transactions/TransactionsView.tsx
+  s_2d73e153b7daed::t_be13391b9c8d45 1-68,74-88,90-94,96,98-156,160-196
+  s_2d73e153b7daed::t_0182d3845d1145 197-202
+  s_2d73e153b7daed::t_363bcd320c1eb2 89,95,97
+  s_2d73e153b7daed::t_1a5dcd3ea44acf 158
+  s_2d73e153b7daed::t_ee47347514c4cc 69-73,157,159
+apps/web/src/lib/money.ts
+  s_2d73e153b7daed::t_b26d2b11042a29 1-23
+apps/web/src/features/transactions/server.ts
+  s_2d73e153b7daed::t_ee47347514c4cc 1-100
+apps/web/src/components/layout/AppShell.tsx
+  s_2d73e153b7daed::t_ee47347514c4cc 12-35
+apps/web/src/features/transactions/TransactionForm.tsx
+  s_2d73e153b7daed::t_ee47347514c4cc 12,50,110-112,266-270
+  s_2d73e153b7daed::t_0182d3845d1145 103,105
+  s_2d73e153b7daed::t_363bcd320c1eb2 13
+  s_2d73e153b7daed::t_b5bcfa54314890 75,89
+  s_2d73e153b7daed::t_cf1267681657d8 1-11,14-49,51-74,76-88,90-102,104,106-109,113-265,271-311
+apps/web/src/features/transactions/mapping.test.ts
+  s_2d73e153b7daed::t_0c409b2e41e00c 1-42,48-60,68
+  s_2d73e153b7daed::t_e2ba6bd89b2193 43-47,61-67
+apps/web/src/routes/transactions/index.tsx
+  s_2d73e153b7daed::t_ee47347514c4cc 1-61
+apps/web/src/lib/money.test.ts
+  s_2d73e153b7daed::t_0c409b2e41e00c 1-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "e9cb89cf0db888f474963e7d069545ab825be35e",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-haiku-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
