@@ -1,4 +1,4 @@
-import { DomainError } from '../errors'
+import { DomainError } from '../shared/errors'
 
 /**
  * Indian rupees in paise (minor units), always a safe integer.

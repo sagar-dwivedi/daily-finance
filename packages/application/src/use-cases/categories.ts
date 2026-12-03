@@ -1,7 +1,7 @@
 import { Category, CategoryId, type CategoryType } from '@daily-finance/domain'
 
-import { ApplicationError } from './errors'
-import type { Deps } from './ports'
+import { ApplicationError } from '../errors'
+import type { Deps } from '../ports'
 
 export async function createCategory(
   deps: Deps,

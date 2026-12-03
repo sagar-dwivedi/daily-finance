@@ -3,7 +3,7 @@
 // oxlint-disable-next-line import/no-empty-named-blocks
 import type {} from 'temporal-spec/global'
 
-export * from './errors'
+export * from './shared/errors'
 export * from './money/money'
 export * from './account/account'
 export * from './category/category'

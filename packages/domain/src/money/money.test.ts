@@ -1,16 +1,7 @@
 import { expect, test } from 'bun:test'
 
-import { DomainError } from '../errors'
+import { errorCode } from '../shared/test-helpers'
 import { Money } from './money'
-
-const code = (fn: () => unknown) => {
-  try {
-    fn()
-  } catch (e) {
-    return e instanceof DomainError ? e.code : 'OTHER'
-  }
-  return 'NONE'
-}
 
 test('adds and subtracts amounts', () => {
   const a = Money.create(1050)
@@ -20,8 +11,8 @@ test('adds and subtracts amounts', () => {
 })
 
 test('rejects non-integer and unsafe amounts', () => {
-  expect(code(() => Money.create(10.5))).toBe('INVALID_MONEY')
-  expect(code(() => Money.create(Number.MAX_SAFE_INTEGER + 1))).toBe(
+  expect(errorCode(() => Money.create(10.5))).toBe('INVALID_MONEY')
+  expect(errorCode(() => Money.create(Number.MAX_SAFE_INTEGER + 1))).toBe(
     'INVALID_MONEY',
   )
 })
@@ -36,7 +27,7 @@ test('add and subtract reject results outside the safe integer range', () => {
   const max = Money.create(Number.MAX_SAFE_INTEGER)
   const min = Money.create(-Number.MAX_SAFE_INTEGER)
   const one = Money.create(1)
-  expect(code(() => Money.add(max, one))).toBe('INVALID_MONEY')
-  expect(code(() => Money.subtract(min, one))).toBe('INVALID_MONEY')
+  expect(errorCode(() => Money.add(max, one))).toBe('INVALID_MONEY')
+  expect(errorCode(() => Money.subtract(min, one))).toBe('INVALID_MONEY')
   expect(Money.add(max, Money.create(0)).amount).toBe(Number.MAX_SAFE_INTEGER)
 })

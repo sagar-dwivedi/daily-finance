@@ -1,5 +1,5 @@
-import { DomainError } from '../errors'
 import type { Money } from '../money/money'
+import { DomainError } from '../shared/errors'
 
 export type AccountId = string & { readonly __brand: 'AccountId' }
 

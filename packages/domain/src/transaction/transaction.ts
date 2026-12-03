@@ -1,7 +1,7 @@
 import type { AccountId } from '../account/account'
 import type { CategoryId } from '../category/category'
-import { DomainError } from '../errors'
 import { Money } from '../money/money'
+import { DomainError } from '../shared/errors'
 
 export type TransactionId = string & { readonly __brand: 'TransactionId' }
 

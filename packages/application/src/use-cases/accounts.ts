@@ -1,6 +1,6 @@
 import { Account, AccountId, Money } from '@daily-finance/domain'
 
-import type { Deps } from './ports'
+import type { Deps } from '../ports'
 
 export async function createAccount(
   deps: Deps,

@@ -7,8 +7,8 @@ import {
   type TransactionChanges,
 } from '@daily-finance/domain'
 
-import { ApplicationError } from './errors'
-import type { Deps, TransactionFilter } from './ports'
+import { ApplicationError } from '../errors'
+import type { Deps, TransactionFilter } from '../ports'
 import { requireActiveAccount, requireUsableCategory } from './references'
 
 export type RecordTransactionInput = Readonly<{

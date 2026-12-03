@@ -2,18 +2,9 @@ import { expect, test } from 'bun:test'
 
 import { AccountId } from '../account/account'
 import { CategoryId } from '../category/category'
-import { DomainError } from '../errors'
 import { Money } from '../money/money'
+import { errorCode } from '../shared/test-helpers'
 import { Transaction, TransactionId } from './transaction'
-
-const code = (fn: () => unknown) => {
-  try {
-    fn()
-  } catch (e) {
-    return e instanceof DomainError ? e.code : 'OTHER'
-  }
-  return 'NONE'
-}
 
 const cash = AccountId.of('cash')
 const bank = AccountId.of('bank')
@@ -69,14 +60,18 @@ test('rejects non-positive amounts, blank id, same-account transfer', () => {
     occurredAt,
   } as const
   expect(
-    code(() => Transaction.create({ ...base, amount: Money.create(0) }, now)),
+    errorCode(() =>
+      Transaction.create({ ...base, amount: Money.create(0) }, now),
+    ),
   ).toBe('INVALID_TRANSACTION')
   expect(
-    code(() => Transaction.create({ ...base, amount: Money.create(-1) }, now)),
+    errorCode(() =>
+      Transaction.create({ ...base, amount: Money.create(-1) }, now),
+    ),
   ).toBe('INVALID_TRANSACTION')
-  expect(code(() => TransactionId.of(' '))).toBe('INVALID_TRANSACTION')
+  expect(errorCode(() => TransactionId.of(' '))).toBe('INVALID_TRANSACTION')
   expect(
-    code(() =>
+    errorCode(() =>
       Transaction.create(
         {
           type: 'transfer',
@@ -112,7 +107,7 @@ test('update without description keeps it; invalid changes are rejected', () => 
   const tx = expense()
   expect(Transaction.update(tx, {}, later).description).toBe('lunch')
   expect(
-    code(() => Transaction.update(tx, { amount: Money.create(0) }, later)),
+    errorCode(() => Transaction.update(tx, { amount: Money.create(0) }, later)),
   ).toBe('INVALID_TRANSACTION')
 })
 
@@ -122,7 +117,7 @@ test('remove soft-deletes, is idempotent, and blocks updates', () => {
   expect(
     Transaction.remove(removed, Temporal.Instant.from('2027-01-01T00:00:00Z')),
   ).toBe(removed)
-  expect(code(() => Transaction.update(removed, {}, later))).toBe(
+  expect(errorCode(() => Transaction.update(removed, {}, later))).toBe(
     'INVALID_TRANSACTION',
   )
 })
@@ -215,7 +210,7 @@ test('deleted income and transfers have no effect on any account', () => {
 test('updating a deleted transaction fails even with real changes', () => {
   const removed = Transaction.remove(expense(), later)
   expect(
-    code(() =>
+    errorCode(() =>
       Transaction.update(removed, { amount: Money.create(900) }, later),
     ),
   ).toBe('INVALID_TRANSACTION')
@@ -235,7 +230,7 @@ test('removing twice keeps the original deletion time', () => {
 test('non-positive amounts are rejected for every type and on update', () => {
   for (const amount of [0, -1, -500]) {
     expect(
-      code(() =>
+      errorCode(() =>
         Transaction.create(
           {
             type: 'expense',
@@ -249,7 +244,7 @@ test('non-positive amounts are rejected for every type and on update', () => {
       ),
     ).toBe('INVALID_TRANSACTION')
     expect(
-      code(() =>
+      errorCode(() =>
         Transaction.create(
           {
             type: 'transfer',
@@ -264,7 +259,7 @@ test('non-positive amounts are rejected for every type and on update', () => {
       ),
     ).toBe('INVALID_TRANSACTION')
     expect(
-      code(() =>
+      errorCode(() =>
         Transaction.update(expense(), { amount: Money.create(amount) }, later),
       ),
     ).toBe('INVALID_TRANSACTION')
@@ -273,7 +268,7 @@ test('non-positive amounts are rejected for every type and on update', () => {
 
 test('same-account transfers are rejected regardless of amount size', () => {
   expect(
-    code(() =>
+    errorCode(() =>
       Transaction.create(
         {
           type: 'transfer',
@@ -323,7 +318,9 @@ test('update sets, changes and clears the category; omitting keeps it', () => {
 
 test('transfers cannot be given a category', () => {
   expect(
-    code(() => Transaction.update(transfer(), { categoryId: food }, later)),
+    errorCode(() =>
+      Transaction.update(transfer(), { categoryId: food }, later),
+    ),
   ).toBe('INVALID_TRANSACTION')
   expect('categoryId' in transfer()).toBe(false)
 })

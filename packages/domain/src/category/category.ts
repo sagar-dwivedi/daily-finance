@@ -1,4 +1,4 @@
-import { DomainError } from '../errors'
+import { DomainError } from '../shared/errors'
 
 export type CategoryId = string & { readonly __brand: 'CategoryId' }
 

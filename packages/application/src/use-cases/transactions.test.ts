@@ -10,7 +10,7 @@ import {
   type Transaction,
 } from '@daily-finance/domain'
 
-import { createTestDeps, errorCodeOf } from './testing'
+import { createTestDeps, errorCodeOf } from '../testing'
 import {
   deleteTransaction,
   editTransaction,

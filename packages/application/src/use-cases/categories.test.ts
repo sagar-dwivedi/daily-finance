@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test'
 
 import { Category, CategoryId } from '@daily-finance/domain'
 
+import { createTestDeps, errorCodeOf } from '../testing'
 import { createCategory } from './categories'
-import { createTestDeps, errorCodeOf } from './testing'
 
 test('createCategory saves a normalized, active category', async () => {
   const deps = createTestDeps()

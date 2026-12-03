@@ -1,16 +1,7 @@
 import { expect, test } from 'bun:test'
 
-import { DomainError } from '../errors'
+import { errorCode } from '../shared/test-helpers'
 import { Category, CategoryId } from './category'
-
-const code = (fn: () => unknown) => {
-  try {
-    fn()
-  } catch (e) {
-    return e instanceof DomainError ? e.code : 'OTHER'
-  }
-  return 'NONE'
-}
 
 const food = () =>
   Category.create({
@@ -30,17 +21,17 @@ test('create is active, trims and collapses whitespace in the name', () => {
 
 test('create rejects blank names, bad types and blank ids', () => {
   const base = { id: CategoryId.of('c'), name: 'X', type: 'income' } as const
-  expect(code(() => Category.create({ ...base, name: '' }))).toBe(
+  expect(errorCode(() => Category.create({ ...base, name: '' }))).toBe(
     'INVALID_CATEGORY',
   )
-  expect(code(() => Category.create({ ...base, name: '   ' }))).toBe(
+  expect(errorCode(() => Category.create({ ...base, name: '   ' }))).toBe(
     'INVALID_CATEGORY',
   )
   expect(
     // @ts-expect-error simulating untyped input
-    code(() => Category.create({ ...base, type: 'transfer' })),
+    errorCode(() => Category.create({ ...base, type: 'transfer' })),
   ).toBe('INVALID_CATEGORY')
-  expect(code(() => CategoryId.of('  '))).toBe('INVALID_CATEGORY')
+  expect(errorCode(() => CategoryId.of('  '))).toBe('INVALID_CATEGORY')
   expect(String(CategoryId.of('  food '))).toBe('food')
 })
 
@@ -51,7 +42,9 @@ test('rename applies the name rules and keeps id, type and archived state', () =
   expect(renamed.id).toBe(archived.id)
   expect(renamed.type).toBe('expense')
   expect(renamed.archived).toBe(true)
-  expect(code(() => Category.rename(food(), '  '))).toBe('INVALID_CATEGORY')
+  expect(errorCode(() => Category.rename(food(), '  '))).toBe(
+    'INVALID_CATEGORY',
+  )
 })
 
 test('archive and unarchive are reversible and idempotent', () => {

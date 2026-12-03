@@ -2,8 +2,8 @@ import { expect, test } from 'bun:test'
 
 import { AccountId } from '@daily-finance/domain'
 
+import { createTestDeps, errorCodeOf } from '../testing'
 import { createAccount } from './accounts'
-import { createTestDeps, errorCodeOf } from './testing'
 
 test('createAccount saves a trimmed, active account with a generated id', async () => {
   const deps = createTestDeps()

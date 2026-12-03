@@ -1,17 +1,8 @@
 import { expect, test } from 'bun:test'
 
-import { DomainError } from '../errors'
 import { Money } from '../money/money'
+import { errorCode } from '../shared/test-helpers'
 import { Account, AccountId } from './account'
-
-const code = (fn: () => unknown) => {
-  try {
-    fn()
-  } catch (e) {
-    return e instanceof DomainError ? e.code : 'OTHER'
-  }
-  return 'NONE'
-}
 
 const input = {
   id: AccountId.of('acc-1'),
@@ -29,10 +20,10 @@ test('creates an active account with a trimmed name', () => {
 })
 
 test('rejects blank names and ids', () => {
-  expect(code(() => Account.create({ ...input, name: '   ' }))).toBe(
+  expect(errorCode(() => Account.create({ ...input, name: '   ' }))).toBe(
     'INVALID_ACCOUNT',
   )
-  expect(code(() => AccountId.of(' '))).toBe('INVALID_ACCOUNT')
+  expect(errorCode(() => AccountId.of(' '))).toBe('INVALID_ACCOUNT')
 })
 
 test('archive returns a new archived account', () => {
