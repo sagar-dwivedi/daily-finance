@@ -1,0 +1,93 @@
+packages/contracts/src/transactions.ts
+  s_2d73e153b7daed::t_06095d59660ed3 1-67
+apps/api/src/index.ts
+  s_2d73e153b7daed::t_0abcccdf440e3d 16,19
+  s_2d73e153b7daed::t_3b897941658fae 15,17
+  s_2d73e153b7daed::t_1eedcd97ea4d92 1-5,7-8,10-14
+packages/contracts/src/common.ts
+  s_2d73e153b7daed::t_c43ae5daa471eb 30-38
+  s_2d73e153b7daed::t_2a194661bbd4d5 1-29
+apps/api/package.json
+  s_2d73e153b7daed::t_97f866579ab0e5 11-15
+apps/api/src/env.ts
+  s_2d73e153b7daed::t_d1da22d139d27f 1-4,12
+  s_2d73e153b7daed::t_c50516e8d3e17d 5-11
+apps/api/src/app.ts
+  s_2d73e153b7daed::t_d3ca5c5d12faad 6
+  s_2d73e153b7daed::t_d1da22d139d27f 1-2,11-22
+  s_2d73e153b7daed::t_3b897941658fae 3-4
+  s_2d73e153b7daed::t_7c31d85306e791 5,7-10,23
+packages/contracts/package.json
+  s_2d73e153b7daed::t_06095d59660ed3 11-13
+packages/contracts/src/accounts.ts
+  s_2d73e153b7daed::t_06095d59660ed3 1-19
+apps/api/src/routes/transactions.ts
+  s_2d73e153b7daed::t_8cfe45f4b7960b 24-48,50-53,55-86
+  s_2d73e153b7daed::t_3b897941658fae 1-2
+  s_2d73e153b7daed::t_c43ae5daa471eb 14
+  s_2d73e153b7daed::t_588f074cbfeffc 49,54
+  s_2d73e153b7daed::t_7ff6a26cd84df7 3-13,15-23
+apps/api/src/plugins/error-handling.ts
+  s_2d73e153b7daed::t_d3ca5c5d12faad 1-53
+apps/api/src/app.test.ts
+  s_2d73e153b7daed::t_2a194661bbd4d5 84-318
+  s_2d73e153b7daed::t_3078844d1c62a0 340,346-349
+  s_2d73e153b7daed::t_cd74b93d2a65f8 1
+  s_2d73e153b7daed::t_c50516e8d3e17d 20,363-380
+  s_2d73e153b7daed::t_29102c464b4dc8 353-362
+  s_2d73e153b7daed::t_3b897941658fae 37,42,82,319-339,341-345,350-352,381-382
+  s_2d73e153b7daed::t_49d9a504577c04 2-4,17-19
+  s_2d73e153b7daed::t_8100a233f4bf32 21-23,34-36
+  s_2d73e153b7daed::t_2d8c99b3d14355 38-41
+  s_2d73e153b7daed::t_37ee85b6d627ed 43-45,79-81
+  s_2d73e153b7daed::t_da9b1f9957c76b 83
+  s_2d73e153b7daed::t_569db64e18262c 5-16,24-33,46-78
+apps/api/src/routes/categories.ts
+  s_2d73e153b7daed::t_5a3cba0273ee68 33
+  s_2d73e153b7daed::t_c43ae5daa471eb 13
+  s_2d73e153b7daed::t_588f074cbfeffc 32
+  s_2d73e153b7daed::t_3b897941658fae 1-2
+  s_2d73e153b7daed::t_8cfe45f4b7960b 19-31,34-35
+  s_2d73e153b7daed::t_924c4cd651d810 3-12,14-18
+packages/contracts/src/categories.ts
+  s_2d73e153b7daed::t_06095d59660ed3 1-26
+apps/api/src/routes/accounts.ts
+  s_2d73e153b7daed::t_588f074cbfeffc 28
+  s_2d73e153b7daed::t_5a3cba0273ee68 29
+  s_2d73e153b7daed::t_c43ae5daa471eb 12
+  s_2d73e153b7daed::t_3b897941658fae 1-2
+  s_2d73e153b7daed::t_15a418a7afa87f 18-27,30-31
+  s_2d73e153b7daed::t_b980332a8aaff5 3-11,13-17
+bun.lock
+  s_2d73e153b7daed::t_e6b2929884597b 20-24,59-61,125-126
+apps/api/src/errors.ts
+  s_2d73e153b7daed::t_faa65770b0e563 1-15
+apps/api/src/presenters.ts
+  s_2d73e153b7daed::t_d3a432143d7929 1-58
+packages/application/src/use-cases/accounts.ts
+  s_2d73e153b7daed::t_e50e46602c261f 17-20
+packages/application/src/use-cases/categories.ts
+  s_2d73e153b7daed::t_db02b8ed22a808 4,31-37
+packages/contracts/src/index.ts
+  s_2d73e153b7daed::t_8381ae6637d053 1-4
+packages/infrastructure/src/index.ts
+  s_2d73e153b7daed::t_f1f1801d444672 1,7,11,13-15,22-30
+packages/infrastructure/src/system.ts
+  s_2d73e153b7daed::t_6309deff20e6a6 1-9
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "af7e2354c7de745ac9ee9544f4c8ffdd8230f7c2",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
