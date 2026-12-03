@@ -120,6 +120,19 @@ export const Transaction = {
     }
   },
 
+  /**
+   * Rebuilds a stored transaction (e.g. from a database row) keeping its
+   * timestamps, after re-checking the invariants. Does not touch the clock.
+   */
+  restore(tx: Transaction): Transaction {
+    assertPositive(tx.amount)
+    if (tx.type === 'transfer' && tx.fromAccountId === tx.toAccountId) {
+      invalid('Transfer accounts must be different')
+    }
+
+    return tx
+  },
+
   /** Cannot change `id`, `type` or `createdAt`; recreate to change the type. */
   update(
     tx: Transaction,

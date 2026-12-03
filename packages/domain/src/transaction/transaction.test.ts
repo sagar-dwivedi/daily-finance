@@ -332,3 +332,18 @@ test('changing the category does not change the balance effect', () => {
     Transaction.effectOn(tx, cash).amount,
   )
 })
+
+test('restore keeps stored timestamps and re-checks invariants', () => {
+  const removed = Transaction.remove(expense(), later)
+  expect(Transaction.restore(removed)).toBe(removed)
+
+  const badAmount = { ...expense(), amount: Money.create(0) }
+  expect(errorCode(() => Transaction.restore(badAmount))).toBe(
+    'INVALID_TRANSACTION',
+  )
+
+  const badTransfer = { ...transfer(), toAccountId: cash }
+  expect(errorCode(() => Transaction.restore(badTransfer))).toBe(
+    'INVALID_TRANSACTION',
+  )
+})
