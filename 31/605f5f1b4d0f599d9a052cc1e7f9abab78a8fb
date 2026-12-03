@@ -1,0 +1,23 @@
+.oxfmtrc.json
+  s_2d73e153b7daed::t_23e3fa5e1fac7d 12-19
+packages/infrastructure/src/db/migrate.ts
+  s_2d73e153b7daed::t_1f15511e937ac5 1-2,7-9
+packages/infrastructure/package.json
+  s_2d73e153b7daed::t_1f15511e937ac5 12
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "31605f5f1b4d0f599d9a052cc1e7f9abab78a8fb",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-haiku-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
