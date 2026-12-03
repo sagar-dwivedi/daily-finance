@@ -97,7 +97,7 @@ function AccountItem({ account }: Readonly<{ account: AccountRow }>) {
       ? unarchive({ data: { id: account.id } })
       : archive({ data: { id: account.id } })
     return change
-      .then(() => router.invalidate())
+      .then(() => router.invalidate({ sync: true }))
       .then(() =>
         toast(account.archived ? 'Account restored' : 'Account archived'),
       )
@@ -175,7 +175,7 @@ function AccountForm({ onCreated }: Readonly<{ onCreated: () => void }>) {
       const text = openingBalance === null ? '' : openingBalance.toFixed(2)
       parseSignedRupees(text || '0') // reject bad text before the round trip
       await create({ data: { name, openingBalance: text } })
-      await router.invalidate()
+      await router.invalidate({ sync: true })
       toast('Account created')
       onCreated()
     } catch (err) {

@@ -11,6 +11,9 @@ export function getRouter() {
     defaultErrorComponent: RouteError,
     scrollRestoration: true,
     defaultPreload: 'intent',
+    // Preloaded data is never reused: balances must reflect the latest
+    // transactions. Costs one extra fetch after a hover preload; raise this
+    // only if that cost matters more than fresh numbers.
     defaultPreloadStaleTime: 0,
   })
 

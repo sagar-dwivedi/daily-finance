@@ -10,8 +10,18 @@ import {
 import { TransactionsView } from '#/features/transactions/TransactionsView'
 import type { TransactionFilters, TxKind } from '#/features/transactions/types'
 import { NO_STORE } from '#/lib/no-store'
+import { optionalDay } from '#/lib/validate'
 
 const KINDS: readonly TxKind[] = ['income', 'expense', 'transfer']
+
+/** A malformed date in the URL drops that filter instead of failing the page. */
+function day(value: unknown): string | undefined {
+  try {
+    return optionalDay(value, 'date')
+  } catch {
+    return undefined
+  }
+}
 
 function text(value: unknown): string | undefined {
   return typeof value === 'string' && value !== '' ? value : undefined
@@ -21,8 +31,8 @@ export const Route = createFileRoute('/transactions/')({
   validateSearch: (search: Record<string, unknown>): TransactionFilters => {
     const type = text(search.type)
     return {
-      from: text(search.from),
-      to: text(search.to),
+      from: day(search.from),
+      to: day(search.to),
       accountId: text(search.accountId),
       categoryId: text(search.categoryId),
       type: KINDS.find((kind) => kind === type),

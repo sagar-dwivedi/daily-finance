@@ -114,9 +114,9 @@ export function TransactionForm(props: Props) {
         })
       }
       // Balances on the dashboard and the list both come from loaders.
-      await router.invalidate()
+      await router.invalidate({ sync: true })
       toast(props.mode === 'create' ? 'Transaction recorded' : 'Changes saved')
-      await navigate({ to: '/transactions' })
+      await navigate({ to: '/transactions', replace: true })
     } catch (err) {
       setError(messageOf(err))
       setSaving(false)
@@ -129,9 +129,9 @@ export function TransactionForm(props: Props) {
     setSaving(true)
     try {
       await remove({ data: { id: initial.id } })
-      await router.invalidate()
+      await router.invalidate({ sync: true })
       toast('Transaction deleted')
-      await navigate({ to: '/transactions' })
+      await navigate({ to: '/transactions', replace: true })
     } catch (err) {
       setError(messageOf(err))
       setSaving(false)

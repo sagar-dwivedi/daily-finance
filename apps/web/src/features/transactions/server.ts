@@ -1,6 +1,6 @@
 import { createServerFn } from '@tanstack/react-start'
 
-import { apiDelete, apiGet, apiPatch, apiPost } from '#/lib/api'
+import { ApiError, apiDelete, apiGet, apiPatch, apiPost } from '#/lib/api'
 import { dayAfter, dayStart, todayInput } from '#/lib/dates'
 import { noStore } from '#/lib/no-store'
 import {
@@ -112,11 +112,24 @@ export const listTransactions = createServerFn({ method: 'GET' })
   })
 
 export const getTransactionForEdit = createServerFn({ method: 'GET' })
-  .validator((input: unknown) => ({ id: parseId(input) }))
-  .handler(async ({ data }): Promise<TransactionDraft> => {
+  // Any id is passed through: a malformed or unknown one resolves to null, so
+  // the route can show "not found" instead of a generic error.
+  .validator((input: unknown) => {
+    const id = record(input).id
+    return { id: typeof id === 'string' ? id : '' }
+  })
+  .handler(async ({ data }): Promise<TransactionDraft | null> => {
     noStore()
-    const tx = await apiGet<TransactionResponse>(`/transactions/${data.id}`)
-    return toDraft(tx)
+    if (data.id === '') return null
+    try {
+      const tx = await apiGet<TransactionResponse>(
+        `/transactions/${encodeURIComponent(data.id)}`,
+      )
+      return toDraft(tx)
+    } catch (error) {
+      if (error instanceof ApiError && error.status === 404) return null
+      throw error
+    }
   })
 
 export const createTransaction = createServerFn({ method: 'POST' })
