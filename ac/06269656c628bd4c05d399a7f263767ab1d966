@@ -1,0 +1,34 @@
+packages/domain/src/account/account.ts
+  s_2d73e153b7daed::t_17696a76bf29f5 49-52
+packages/application/src/use-cases/accounts.ts
+  s_2d73e153b7daed::t_17696a76bf29f5 1,3,22-61
+packages/contracts/src/accounts.ts
+  s_2d73e153b7daed::t_17696a76bf29f5 20-26
+apps/api/src/app.test.ts
+  s_2d73e153b7daed::t_9385852cc7be19 342-344,346-347
+  s_2d73e153b7daed::t_409b6f37872e45 388-430
+packages/application/src/use-cases/account-lifecycle.test.ts
+  s_2d73e153b7daed::t_17696a76bf29f5 1-105
+packages/application/src/use-cases/categories.ts
+  s_2d73e153b7daed::t_17696a76bf29f5 38-62
+apps/api/src/routes/accounts.ts
+  s_2d73e153b7daed::t_409b6f37872e45 4-5,9,12,34-55
+apps/api/src/routes/categories.ts
+  s_2d73e153b7daed::t_409b6f37872e45 4,8,36-49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "ac06269656c628bd4c05d399a7f263767ab1d966",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-haiku-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
