@@ -1,0 +1,31 @@
+packages/domain/src/index.ts
+  s_2d73e153b7daed::t_47f4f671f7eaa0 4
+packages/domain/src/category/category.test.ts
+  s_2d73e153b7daed::t_47f4f671f7eaa0 1-67
+packages/domain/src/category/category.ts
+  s_2d73e153b7daed::t_47f4f671f7eaa0 1-70
+packages/domain/src/transaction/transaction.ts
+  s_2d73e153b7daed::t_eb0272fefc20d8 138-141,151
+  s_2d73e153b7daed::t_47f4f671f7eaa0 2,38-41,60-64,76-77,115-120,130-132
+packages/domain/src/errors.ts
+  s_2d73e153b7daed::t_47f4f671f7eaa0 5
+packages/domain/src/transaction/transaction.test.ts
+  s_2d73e153b7daed::t_b5ada0b81df617 308-309
+  s_2d73e153b7daed::t_47f4f671f7eaa0 4,291-307,310-337
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "46d9a5052d5373ea314e49c6936fc902df6b2648",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
