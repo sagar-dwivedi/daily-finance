@@ -2,12 +2,13 @@ import { Database } from 'bun:sqlite'
 
 import { drizzle } from 'drizzle-orm/bun-sqlite'
 
-import * as schema from './schema'
-
 export type Db = ReturnType<typeof createDb>
 
+// Repositories use the query builder only, so no schema is passed here.
+// (drizzle-orm 1.x removed the `schema` option; relational queries would need
+// `relations` instead.)
 function createDb(sqlite: Database) {
-  return drizzle(sqlite, { schema })
+  return drizzle({ client: sqlite })
 }
 
 export type DatabaseHandle = Readonly<{
