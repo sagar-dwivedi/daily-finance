@@ -1,13 +1,27 @@
-import { createFileRoute } from '@tanstack/react-router'
+import {
+  createFileRoute,
+  type ErrorComponentProps,
+} from '@tanstack/react-router'
 
-export const Route = createFileRoute('/')({ component: Home })
+import { DashboardView } from '#/features/dashboard/DashboardView'
+import { getDashboard } from '#/features/dashboard/server'
 
-// Placeholder until the dashboard reads balances through the API client.
-function Home() {
+export const Route = createFileRoute('/')({
+  loader: () => getDashboard(),
+  component: Dashboard,
+  errorComponent: DashboardError,
+})
+
+function Dashboard() {
+  return <DashboardView data={Route.useLoaderData()} />
+}
+
+function DashboardError({ error }: ErrorComponentProps) {
+  const message =
+    error instanceof Error ? error.message : 'Something went wrong'
   return (
-    <main className="p-8">
-      <h1 className="text-4xl font-bold">Daily Finance</h1>
-      <p className="mt-4 text-lg">Dashboard coming soon.</p>
-    </main>
+    <p role="alert" className="rounded-xl bg-rose-50 p-5 text-rose-700">
+      {message}
+    </p>
   )
 }
