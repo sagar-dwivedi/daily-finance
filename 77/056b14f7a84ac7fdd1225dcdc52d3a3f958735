@@ -1,0 +1,70 @@
+packages/infrastructure/src/db/timestamps.ts
+  s_2d73e153b7daed::t_44c3af6b705208 1-8
+packages/infrastructure/src/repositories/categories.ts
+  s_2d73e153b7daed::t_201412699ab51e 1,5-11,17-37,44-64
+  s_2d73e153b7daed::t_b8d3d722467028 2-4,12-16,38-43
+packages/infrastructure/src/repositories/mappers.ts
+  s_2d73e153b7daed::t_b8d3d722467028 10,12,101-103,131-133
+  s_2d73e153b7daed::t_201412699ab51e 1-9,11,13-100,104-130,134-135
+packages/infrastructure/src/repositories/transactions.ts
+  s_2d73e153b7daed::t_201412699ab51e 1,5-23,27-68
+  s_2d73e153b7daed::t_b8d3d722467028 2-4,24-26
+packages/infrastructure/src/db/migrate.ts
+  s_2d73e153b7daed::t_44c3af6b705208 1,3-10
+  s_2d73e153b7daed::t_b8d3d722467028 2
+packages/infrastructure/src/repositories/accounts.ts
+  s_2d73e153b7daed::t_b8d3d722467028 2-4
+  s_2d73e153b7daed::t_201412699ab51e 1,5-35
+packages/infrastructure/tsconfig.json
+  s_2d73e153b7daed::t_b8d3d722467028 3,5
+  s_2d73e153b7daed::t_44c3af6b705208 4,6
+packages/infrastructure/package.json
+  s_2d73e153b7daed::t_b919bb86c2362a 10-12
+  s_2d73e153b7daed::t_bad703fb1757fa 13
+  s_2d73e153b7daed::t_b8d3d722467028 18-20
+  s_2d73e153b7daed::t_dbe204bdceef16 14-17
+packages/infrastructure/src/sqlite.test.ts
+  s_2d73e153b7daed::t_28c69318c442f2 299,303,398-409,414-418,422-424,426
+  s_2d73e153b7daed::t_b8d3d722467028 1-298,300-302,304-397,410-413,419-421,425,427-509
+packages/infrastructure/src/db/schema.ts
+  s_2d73e153b7daed::t_b919bb86c2362a 1-37,42-110
+  s_2d73e153b7daed::t_b8d3d722467028 38-41
+packages/infrastructure/drizzle.config.ts
+  s_2d73e153b7daed::t_b919bb86c2362a 1-7
+packages/infrastructure/src/index.ts
+  s_2d73e153b7daed::t_b8d3d722467028 6
+  s_2d73e153b7daed::t_201412699ab51e 1-5,7-25
+packages/infrastructure/src/db/migrate-cli.ts
+  s_2d73e153b7daed::t_44c3af6b705208 1-8
+packages/infrastructure/drizzle/0000_init.sql
+  s_2d73e153b7daed::t_3bf8ae3cae452f 1-57
+packages/domain/src/transaction/transaction.test.ts
+  s_2d73e153b7daed::t_bd67a198f346c8 335-349
+packages/domain/src/transaction/transaction.ts
+  s_2d73e153b7daed::t_bd67a198f346c8 123-135
+packages/infrastructure/src/db/connection.ts
+  s_2d73e153b7daed::t_44c3af6b705208 1,3,5-29
+  s_2d73e153b7daed::t_b8d3d722467028 2,4
+bun.lock
+  s_2d73e153b7daed::t_7bd70ea815fa2b 62-69,119-120,127-182,525-526,551-554,561-562,581-582,665-666,683-684,705-706,735-736,752-851
+packages/infrastructure/drizzle/meta/0000_snapshot.json
+  s_2d73e153b7daed::t_1447f0e5932b93 1-299
+packages/infrastructure/drizzle/meta/_journal.json
+  s_2d73e153b7daed::t_6b443d0acad7db 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "77056b14f7a84ac7fdd1225dcdc52d3a3f958735",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
