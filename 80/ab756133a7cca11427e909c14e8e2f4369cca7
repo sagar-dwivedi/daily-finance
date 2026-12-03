@@ -1,0 +1,38 @@
+apps/web/src/routes/__root.tsx
+  s_2d73e153b7daed::t_5a3ccb26eeb17a 21-22
+apps/web/src/routes/transactions/$id.tsx
+  s_2d73e153b7daed::t_b1dee7e9fc145e 27-30
+  s_2d73e153b7daed::t_6c74ef24d6003f 1,16,21-26,31-34
+apps/web/src/features/transactions/TransactionForm.tsx
+  s_2d73e153b7daed::t_67f4a43e5e9ff2 117,132
+  s_2d73e153b7daed::t_1fc99bd5d6830d 119,134
+apps/web/src/router.tsx
+  s_2d73e153b7daed::t_0cc1cc41a4e982 14-16
+apps/web/src/routes/transactions/index.tsx
+  s_2d73e153b7daed::t_a057c52d3833ef 13,17-24
+  s_2d73e153b7daed::t_a35be8951f0910 34-35
+  s_2d73e153b7daed::t_4bcd846453db42 25
+apps/web/src/features/transactions/server.ts
+  s_2d73e153b7daed::t_54f2e6186fe23f 115-116,123,125-127
+  s_2d73e153b7daed::t_a7af32d84cb77c 3
+  s_2d73e153b7daed::t_c76a4bd7eb6823 121,124,128-132
+  s_2d73e153b7daed::t_efa509548347e6 117-120
+apps/web/src/features/accounts/AccountsView.tsx
+  s_2d73e153b7daed::t_67f4a43e5e9ff2 100,178
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "80ab756133a7cca11427e909c14e8e2f4369cca7",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-haiku-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
