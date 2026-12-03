@@ -1,0 +1,29 @@
+import {
+  createFileRoute,
+  type ErrorComponentProps,
+} from '@tanstack/react-router'
+
+import { AccountsView } from '#/features/accounts/AccountsView'
+import { listAccounts } from '#/features/accounts/server'
+import { NO_STORE } from '#/lib/no-store'
+
+export const Route = createFileRoute('/accounts/')({
+  headers: () => ({ 'Cache-Control': NO_STORE }),
+  loader: () => listAccounts(),
+  component: AccountsPage,
+  errorComponent: AccountsError,
+})
+
+function AccountsPage() {
+  return <AccountsView accounts={Route.useLoaderData()} />
+}
+
+function AccountsError({ error }: ErrorComponentProps) {
+  const message =
+    error instanceof Error ? error.message : 'Something went wrong'
+  return (
+    <p role="alert" className="rounded-xl bg-rose-50 p-5 text-rose-700">
+      {message}
+    </p>
+  )
+}

@@ -21,3 +21,11 @@ export function paiseToRupees(paise: number): string {
   const fraction = String(paise % 100).padStart(2, '0')
   return `${whole}.${fraction}`
 }
+
+/** Like parseRupees, but allows a leading minus: "-1500" -> -150000. For opening balances. */
+export function parseSignedRupees(input: string): number {
+  const value = input.trim()
+  return value.startsWith('-')
+    ? -parseRupees(value.slice(1))
+    : parseRupees(value)
+}

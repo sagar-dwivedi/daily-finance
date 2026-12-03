@@ -32,6 +32,13 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
             >
               New
             </Link>
+            <Link
+              to="/accounts"
+              className="hover:text-slate-900"
+              activeProps={{ className: 'text-slate-900' }}
+            >
+              Accounts
+            </Link>
           </div>
         </nav>
       </header>
