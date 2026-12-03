@@ -1,0 +1,30 @@
+import { Category, CategoryId, type CategoryType } from '@daily-finance/domain'
+
+import { ApplicationError } from './errors'
+import type { Deps } from './ports'
+
+export async function createCategory(
+  deps: Deps,
+  input: { name: string; type: CategoryType },
+): Promise<Category> {
+  const category = Category.create({
+    id: CategoryId.of(deps.ids.next()),
+    name: input.name,
+    type: input.type,
+  })
+
+  // Names are unique per type, ignoring case; archived ones still count.
+  const existing = await deps.categories.findByName(
+    category.type,
+    category.name,
+  )
+  if (existing) {
+    throw new ApplicationError(
+      'CONFLICT',
+      `A ${category.type} category named "${existing.name}" already exists`,
+    )
+  }
+
+  await deps.categories.save(category)
+  return category
+}
