@@ -18,7 +18,6 @@ function text(value: unknown): string | undefined {
 }
 
 export const Route = createFileRoute('/transactions/')({
-  headers: () => ({ 'Cache-Control': NO_STORE }),
   validateSearch: (search: Record<string, unknown>): TransactionFilters => {
     const type = text(search.type)
     return {
@@ -37,6 +36,7 @@ export const Route = createFileRoute('/transactions/')({
     ])
     return { rows, options }
   },
+  headers: () => ({ 'Cache-Control': NO_STORE }),
   component: TransactionsPage,
   errorComponent: TransactionsError,
 })

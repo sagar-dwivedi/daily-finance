@@ -27,7 +27,8 @@
       {
         "maxDepth": 3
       }
-    ]
+    ],
+    "tanstack-router/create-route-property-order": "error"
   },
   "overrides": [
     {
@@ -41,6 +42,12 @@
       "env": {
         "node": true
       }
+    }
+  ],
+  "jsPlugins": [
+    {
+      "name": "tanstack-router",
+      "specifier": "@tanstack/eslint-plugin-router"
     }
   ]
 }

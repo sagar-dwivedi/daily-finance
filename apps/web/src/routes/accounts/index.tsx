@@ -8,8 +8,8 @@ import { listAccounts } from '#/features/accounts/server'
 import { NO_STORE } from '#/lib/no-store'
 
 export const Route = createFileRoute('/accounts/')({
-  headers: () => ({ 'Cache-Control': NO_STORE }),
   loader: () => listAccounts(),
+  headers: () => ({ 'Cache-Control': NO_STORE }),
   component: AccountsPage,
   errorComponent: AccountsError,
 })
