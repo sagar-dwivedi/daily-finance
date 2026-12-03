@@ -1,0 +1,91 @@
+apps/web/src/features/accounts/server.ts
+  s_2d73e153b7daed::t_c3418623cd1734 6,19-24,55-62,66-67,75,83
+apps/web/src/lib/validate.ts
+  s_2d73e153b7daed::t_c3418623cd1734 22-26,35-39,66-67,74-78,100-105
+  s_2d73e153b7daed::t_49a83a80fc0f16 1-21,27-34,40-65,68-73,79-99,106-109
+apps/web/src/routes/accounts/index.tsx
+  s_2d73e153b7daed::t_475a2d6b75286c 25
+apps/web/src/features/transactions/TransactionsView.tsx
+  s_2d73e153b7daed::t_09348e2a747456 7,215-220,222-234
+  s_2d73e153b7daed::t_362f63511dd852 2-4,14-20,34-35,38-39,239,244
+  s_2d73e153b7daed::t_3df0c317e0b065 22
+  s_2d73e153b7daed::t_4aca15c2d441ff 5-6,8-13,21,24,36,40-41,44,56-70,73-94,96-163,166-168,170-171,176,207-212,214,221,235-238,243
+  s_2d73e153b7daed::t_475a2d6b75286c 180,188,190-191
+  s_2d73e153b7daed::t_cbbbb942a645b6 37
+apps/web/src/routes/__root.tsx
+  s_2d73e153b7daed::t_9988557c64b4e1 25,60-75
+  s_2d73e153b7daed::t_49054fd4eef69a 76-77
+apps/web/src/routes/index.tsx
+  s_2d73e153b7daed::t_475a2d6b75286c 25
+apps/web/src/components/layout/PageHeader.tsx
+  s_2d73e153b7daed::t_917f8d7bc7fa39 1-24
+apps/web/src/routes/transactions/$id.tsx
+  s_2d73e153b7daed::t_475a2d6b75286c 35
+apps/web/src/features/transactions/server.ts
+  s_2d73e153b7daed::t_151cf3e549e408 6-15,38-60,85-90,93-95,115,123,134-144,155
+  s_2d73e153b7daed::t_c3418623cd1734 91-92
+apps/web/src/features/accounts/AccountsView.tsx
+  s_2d73e153b7daed::t_3f98ede197c61a 26,101-103,217-219
+  s_2d73e153b7daed::t_d642f164c138b9 4-12,25,29,46-51,53-54,56-58,65-71,79,120-124,128,140-164,180,187,213
+  s_2d73e153b7daed::t_39c9a171c8ee56 179
+  s_2d73e153b7daed::t_44b9add3c73796 20-24,133,168,175-177,201,204-209
+  s_2d73e153b7daed::t_3df0c317e0b065 27,115,171
+apps/web/src/lib/no-store.ts
+  s_2d73e153b7daed::t_a745fd2f2fb79d 3
+  s_2d73e153b7daed::t_b89f860696701d 4
+apps/web/src/components/layout/AppShell.tsx
+  s_2d73e153b7daed::t_39c9a171c8ee56 2,9-13,48-55
+  s_2d73e153b7daed::t_475a2d6b75286c 18
+  s_2d73e153b7daed::t_6109d47c8ae90b 3-8,19-20,24-45
+apps/web/src/styles.css
+  s_2d73e153b7daed::t_7283e6d0a47d2d 5
+  s_2d73e153b7daed::t_b3854a55dbfd70 4
+apps/web/src/features/transactions/TransactionForm.tsx
+  s_2d73e153b7daed::t_7ef0aec2e41e08 40,143-145
+  s_2d73e153b7daed::t_39c9a171c8ee56 118,133,266,278
+  s_2d73e153b7daed::t_ba0b52dea0745b 38,96
+  s_2d73e153b7daed::t_3f98ede197c61a 37
+  s_2d73e153b7daed::t_475a2d6b75286c 148,250
+  s_2d73e153b7daed::t_0be4019c483033 160-161
+  s_2d73e153b7daed::t_af9ce1ac43b241 3-36,48-58,65,91,153-159,162-169,171-179,181-186,189-193,197,202-217,221-234,238-240,242,244,246,257-265,267,270-273,284,290-292,294,298-299,301,306-325,329-369
+  s_2d73e153b7daed::t_b68165c1224cb0 370
+apps/web/src/routes/transactions/index.tsx
+  s_2d73e153b7daed::t_475a2d6b75286c 59
+apps/web/src/lib/validate.test.ts
+  s_2d73e153b7daed::t_49cae3f72ed7d6 1-58
+apps/web/package.json
+  s_2d73e153b7daed::t_eb7e05c40fc76a 16
+apps/web/src/theme.css
+  s_2d73e153b7daed::t_9d5235b2132180 9-10,25-28
+  s_2d73e153b7daed::t_475a2d6b75286c 1,6-8,11-12,29-30,36-37,42-55
+  s_2d73e153b7daed::t_ff1aa84c0d0e13 2-5,13-24,31-35,38-41
+apps/web/src/features/dashboard/DashboardView.tsx
+  s_2d73e153b7daed::t_475a2d6b75286c 30,32,38,40,52,56,58,73,75-76,81
+  s_2d73e153b7daed::t_9d5235b2132180 22-23
+  s_2d73e153b7daed::t_3df0c317e0b065 1-5,13-21,50
+apps/web/src/lib/api.ts
+  s_2d73e153b7daed::t_a745fd2f2fb79d 3
+  s_2d73e153b7daed::t_b89f860696701d 4,6-10,33
+apps/web/src/lib/dates.ts
+  s_2d73e153b7daed::t_7060508f1b7142 5-8
+  s_2d73e153b7daed::t_a745fd2f2fb79d 3
+  s_2d73e153b7daed::t_b89f860696701d 4
+bun.lock
+  s_2d73e153b7daed::t_ce8945ebd05680 32,137-138
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "1982c2669da4496595f6a41397ca5886f4522297",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-haiku-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
