@@ -1,0 +1,25 @@
+packages/application/src/use-cases/transactions.ts
+  s_2d73e153b7daed::t_38761fa5afcde4 170-180
+apps/api/src/app.test.ts
+  s_2d73e153b7daed::t_836a2fbbf9cc82 356
+  s_2d73e153b7daed::t_38761fa5afcde4 432-457
+apps/api/src/routes/transactions.ts
+  s_2d73e153b7daed::t_38761fa5afcde4 6
+  s_2d73e153b7daed::t_ebb2bf6bda448b 44-51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "8d34fdb558721fc4464b2d2569dbc1f97a333ad3",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-haiku-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
