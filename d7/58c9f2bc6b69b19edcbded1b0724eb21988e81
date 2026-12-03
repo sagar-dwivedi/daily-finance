@@ -1,0 +1,66 @@
+packages/application/src/transactions.test.ts
+  s_2d73e153b7daed::t_bc45156376dc59 10,24-26,73,80,204,224,230,242
+  s_2d73e153b7daed::t_43a7838ec2407a 1-9,11-23,27-72,74-79,81-203,205-223,225-229,231-241,243-330
+packages/application/src/testing/fakes.ts
+  s_2d73e153b7daed::t_1baca52c9173eb 4-31,43,45
+  s_2d73e153b7daed::t_43a7838ec2407a 1-3,32-42,44
+packages/application/src/testing/in-memory.ts
+  s_2d73e153b7daed::t_ff2baed7f60f20 87-89
+  s_2d73e153b7daed::t_eaa452fca37109 1-86,90-102
+packages/application/src/index.ts
+  s_2d73e153b7daed::t_eaa452fca37109 4
+  s_2d73e153b7daed::t_1baca52c9173eb 1-3,5
+packages/application/src/testing/index.ts
+  s_2d73e153b7daed::t_1baca52c9173eb 2
+  s_2d73e153b7daed::t_eaa452fca37109 1,3
+packages/application/tsconfig.json
+  s_2d73e153b7daed::t_eaa452fca37109 3-6
+packages/application/src/transactions.ts
+  s_2d73e153b7daed::t_1baca52c9173eb 1-169
+packages/application/src/errors.ts
+  s_2d73e153b7daed::t_1baca52c9173eb 1-12
+packages/application/src/categories.ts
+  s_2d73e153b7daed::t_1baca52c9173eb 1-30
+packages/domain/src/index.ts
+  s_2d73e153b7daed::t_38ecb91bfc3cde 3
+  s_2d73e153b7daed::t_ff2baed7f60f20 1-2,4-5
+packages/application/src/categories.test.ts
+  s_2d73e153b7daed::t_bc45156376dc59 3-4,15
+  s_2d73e153b7daed::t_43a7838ec2407a 1-2,5-14,16-59
+packages/application/src/references.ts
+  s_2d73e153b7daed::t_1baca52c9173eb 1-44
+packages/application/package.json
+  s_2d73e153b7daed::t_eaa452fca37109 7-8,12-14
+packages/application/src/ports.ts
+  s_2d73e153b7daed::t_1baca52c9173eb 71-79
+  s_2d73e153b7daed::t_eaa452fca37109 1-70
+packages/application/src/testing/contracts.ts
+  s_2d73e153b7daed::t_eaa452fca37109 1-22,26-102,104-151,157-160,162-225,230-238,240-257,259-287,289-297
+  s_2d73e153b7daed::t_ff2baed7f60f20 23,25,103,152-156,161,226-229,239,258,288
+  s_2d73e153b7daed::t_38ecb91bfc3cde 24
+packages/application/src/testing/in-memory.test.ts
+  s_2d73e153b7daed::t_eaa452fca37109 1-4
+packages/application/src/accounts.ts
+  s_2d73e153b7daed::t_1baca52c9173eb 1-16
+packages/application/src/accounts.test.ts
+  s_2d73e153b7daed::t_43a7838ec2407a 1-2,5-15,17-35
+  s_2d73e153b7daed::t_bc45156376dc59 3-4,16
+bun.lock
+  s_2d73e153b7daed::t_d88bbad4cc8a82 47-49,613
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "d758c9f2bc6b69b19edcbded1b0724eb21988e81",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
