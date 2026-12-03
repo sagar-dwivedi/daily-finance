@@ -8,6 +8,11 @@
     "typecheck": "bun check"
   },
   "dependencies": {
+    "@daily-finance/application": "workspace:*",
+    "@daily-finance/contracts": "workspace:*",
+    "@daily-finance/domain": "workspace:*",
+    "@daily-finance/infrastructure": "workspace:*",
+    "@elysia/openapi": "^2.0.0-rc.1",
     "elysia": "2.0.0-rc.6"
   }
 }

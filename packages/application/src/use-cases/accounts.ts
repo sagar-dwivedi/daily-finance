@@ -14,3 +14,7 @@ export async function createAccount(
   await deps.accounts.save(account)
   return account
 }
+
+export function listAccounts(deps: Deps): Promise<Account[]> {
+  return deps.accounts.list()
+}

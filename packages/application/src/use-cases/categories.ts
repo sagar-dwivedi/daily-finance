@@ -1,7 +1,7 @@
 import { Category, CategoryId, type CategoryType } from '@daily-finance/domain'
 
 import { ApplicationError } from '../errors'
-import type { Deps } from '../ports'
+import type { CategoryFilter, Deps } from '../ports'
 
 export async function createCategory(
   deps: Deps,
@@ -27,4 +27,11 @@ export async function createCategory(
 
   await deps.categories.save(category)
   return category
+}
+
+export function listCategories(
+  deps: Deps,
+  filter: CategoryFilter = {},
+): Promise<Category[]> {
+  return deps.categories.list(filter)
 }
