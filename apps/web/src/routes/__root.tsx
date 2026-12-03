@@ -22,6 +22,7 @@ export const Route = createRootRoute({
     links: [{ rel: 'stylesheet', href: appCss }],
   }),
   component: RootComponent,
+  notFoundComponent: NotFound,
 })
 
 function RootComponent() {
@@ -54,5 +55,23 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
         <Scripts />
       </body>
     </html>
+  )
+}
+
+function NotFound() {
+  return (
+    <div className="space-y-4 py-16 text-center">
+      <p className="text-sm font-medium text-subtle">404</p>
+      <h1 className="text-2xl font-semibold tracking-tight">Page not found</h1>
+      <p className="text-subtle">
+        The page you were looking for doesn't exist or has moved.
+      </p>
+      <a
+        href="/"
+        className="inline-block text-brand underline underline-offset-4"
+      >
+        Back to the overview
+      </a>
+    </div>
   )
 }

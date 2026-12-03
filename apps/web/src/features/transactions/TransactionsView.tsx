@@ -1,5 +1,27 @@
 import { Link, useNavigate } from '@tanstack/react-router'
+import { Button } from '@ui-sdk/react/button'
+import { DateInput } from '@ui-sdk/react/date-input'
+import { Field, FieldLabel } from '@ui-sdk/react/field'
+import {
+  Pagination,
+  PaginationEllipsis,
+  PaginationItem,
+  PaginationLink,
+  PaginationList,
+  PaginationNext,
+  PaginationPrevious,
+} from '@ui-sdk/react/pagination'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@ui-sdk/react/select'
+import { Tabs, TabsList, TabsTab } from '@ui-sdk/react/tabs'
+import { useState } from 'react'
 
+import { PageHeader } from '#/components/layout/PageHeader'
 import { formatPaise } from '#/lib/format'
 
 import type {
@@ -9,11 +31,17 @@ import type {
   TxKind,
 } from './types'
 
-const TYPES: { value: TxKind | ''; label: string }[] = [
-  { value: '', label: 'All types' },
+/** Stands in for "no filter" in a Select, since an empty value isn't an option. */
+const ALL = 'all'
+const PAGE_SIZE = 20
+
+const KINDS: readonly TxKind[] = ['income', 'expense', 'transfer']
+
+const TYPE_TABS: { value: string; label: string }[] = [
+  { value: ALL, label: 'All' },
   { value: 'income', label: 'Income' },
   { value: 'expense', label: 'Expense' },
-  { value: 'transfer', label: 'Transfer' },
+  { value: 'transfer', label: 'Transfers' },
 ]
 
 export function TransactionsView({
@@ -25,34 +53,131 @@ export function TransactionsView({
   options: FormOptions
   filters: TransactionFilters
 }>) {
+  const navigate = useNavigate({ from: '/transactions/' })
+  const [page, setPage] = useState(1)
+  const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
+  const current = Math.min(page, pageCount)
+  const visible = rows.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
+
+  // Every change replaces the URL search, so filters are shareable and the
+  // loader reruns. A new filter also starts again from the first page.
+  function update(patch: Partial<TransactionFilters>) {
+    setPage(1)
+    void navigate({ search: { ...filters, ...patch } })
+  }
+
+  const active = Object.values(filters).some((value) => value)
+
   return (
     <div className="space-y-6">
-      <header className="flex items-center justify-between gap-4">
-        <h1 className="text-2xl font-semibold">Transactions</h1>
-        <Link
-          to="/transactions/new"
-          className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700"
-        >
-          New transaction
-        </Link>
-      </header>
+      <PageHeader
+        title="Transactions"
+        description={`${rows.length} ${rows.length === 1 ? 'transaction' : 'transactions'}`}
+        actions={
+          <Button data-variant="solid" render={<Link to="/transactions/new" />}>
+            New transaction
+          </Button>
+        }
+      />
 
-      <Filters options={options} filters={filters} />
+      <Tabs
+        value={filters.type ?? ALL}
+        onValueChange={(value) => update({ type: asKind(value) })}
+      >
+        <TabsList aria-label="Transaction type">
+          {TYPE_TABS.map((tab) => (
+            <TabsTab key={tab.value} value={tab.value}>
+              {tab.label}
+            </TabsTab>
+          ))}
+        </TabsList>
+      </Tabs>
+
+      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <Field name="from">
+          <FieldLabel>From</FieldLabel>
+          <DateInput
+            value={filters.from ?? null}
+            onValueChange={(value) => update({ from: value ?? undefined })}
+          />
+        </Field>
+        <Field name="to">
+          <FieldLabel>To</FieldLabel>
+          <DateInput
+            value={filters.to ?? null}
+            onValueChange={(value) => update({ to: value ?? undefined })}
+          />
+        </Field>
+        <Field name="account">
+          <FieldLabel>Account</FieldLabel>
+          <Select
+            value={filters.accountId ?? ALL}
+            onValueChange={(value) =>
+              update({ accountId: value && value !== ALL ? value : undefined })
+            }
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>All accounts</SelectItem>
+              {options.accounts.map((a) => (
+                <SelectItem key={a.id} value={a.id}>
+                  {a.name}
+                  {a.archived ? ' (archived)' : ''}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+        <Field name="category">
+          <FieldLabel>Category</FieldLabel>
+          <Select
+            value={filters.categoryId ?? ALL}
+            onValueChange={(value) =>
+              update({ categoryId: value && value !== ALL ? value : undefined })
+            }
+          >
+            <SelectTrigger>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>All categories</SelectItem>
+              {options.categories.map((c) => (
+                <SelectItem key={c.id} value={c.id}>
+                  {c.name}
+                  {c.archived ? ' (archived)' : ''}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </Field>
+      </div>
+
+      {active ? (
+        <div>
+          <Button onClick={() => void navigate({ search: {} })}>
+            Clear filters
+          </Button>
+        </div>
+      ) : null}
 
       {rows.length === 0 ? (
-        <p className="text-slate-500">No transactions match these filters.</p>
+        <p className="rounded-xl border border-dashed border-line p-8 text-center text-subtle">
+          No transactions match these filters.
+        </p>
       ) : (
-        <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
-          {rows.map((row) => (
+        <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+          {visible.map((row) => (
             <li key={row.id}>
               <Link
                 to="/transactions/$id"
                 params={{ id: row.id }}
-                className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-slate-50"
+                className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-muted"
               >
                 <div>
                   <p className="font-medium">{row.title}</p>
-                  <p className="text-sm text-slate-500">
+                  <p className="text-sm text-subtle">
                     {row.date} · {row.accounts}
                     {row.category ? ` · ${row.category}` : ''}
                   </p>
@@ -60,10 +185,10 @@ export function TransactionsView({
                 <p
                   className={`font-medium tabular-nums ${
                     row.kind === 'income'
-                      ? 'text-emerald-600'
+                      ? 'text-income'
                       : row.kind === 'expense'
-                        ? 'text-rose-600'
-                        : 'text-slate-700'
+                        ? 'text-expense'
+                        : 'text-ink'
                   }`}
                 >
                   {row.kind === 'expense'
@@ -78,125 +203,44 @@ export function TransactionsView({
           ))}
         </ul>
       )}
+
+      {pageCount > 1 ? (
+        <Pagination
+          aria-label="Transaction pages"
+          page={current}
+          pageCount={pageCount}
+          onPageChange={(next) => setPage(next)}
+        >
+          <PaginationList>
+            {({ items }) => (
+              <>
+                <PaginationItem>
+                  <PaginationPrevious data-variant="ghost">
+                    Previous
+                  </PaginationPrevious>
+                </PaginationItem>
+                {items.map((item) => (
+                  <PaginationItem key={item}>
+                    {typeof item === 'number' ? (
+                      <PaginationLink data-variant="ghost" page={item} />
+                    ) : (
+                      <PaginationEllipsis>…</PaginationEllipsis>
+                    )}
+                  </PaginationItem>
+                ))}
+                <PaginationItem>
+                  <PaginationNext data-variant="ghost">Next</PaginationNext>
+                </PaginationItem>
+              </>
+            )}
+          </PaginationList>
+        </Pagination>
+      ) : null}
     </div>
   )
 }
 
-function Filters({
-  options,
-  filters,
-}: Readonly<{ options: FormOptions; filters: TransactionFilters }>) {
-  const navigate = useNavigate({ from: '/transactions/' })
-  const active = Object.values(filters).some((value) => value)
-
-  // Every change replaces the URL search, so filters are shareable and the
-  // loader reruns with the new values.
-  function update(patch: Partial<TransactionFilters>) {
-    const next: TransactionFilters = { ...filters, ...patch }
-    void navigate({
-      search: next,
-    })
-  }
-
-  return (
-    <form
-      className="grid gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-3 lg:grid-cols-6"
-      onSubmit={(event) => event.preventDefault()}
-    >
-      <Field label="From">
-        <input
-          type="date"
-          className={inputClass}
-          value={filters.from ?? ''}
-          onChange={(e) => update({ from: e.target.value || undefined })}
-        />
-      </Field>
-      <Field label="To">
-        <input
-          type="date"
-          className={inputClass}
-          value={filters.to ?? ''}
-          onChange={(e) => update({ to: e.target.value || undefined })}
-        />
-      </Field>
-      <Field label="Account">
-        <select
-          className={inputClass}
-          value={filters.accountId ?? ''}
-          onChange={(e) => update({ accountId: e.target.value || undefined })}
-        >
-          <option value="">All accounts</option>
-          {options.accounts.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name}
-              {a.archived ? ' (archived)' : ''}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <Field label="Category">
-        <select
-          className={inputClass}
-          value={filters.categoryId ?? ''}
-          onChange={(e) => update({ categoryId: e.target.value || undefined })}
-        >
-          <option value="">All categories</option>
-          {options.categories.map((c) => (
-            <option key={c.id} value={c.id}>
-              {c.name}
-              {c.archived ? ' (archived)' : ''}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <Field label="Type">
-        <select
-          className={inputClass}
-          value={filters.type ?? ''}
-          onChange={(e) =>
-            update({
-              type: asKind(e.target.value),
-            })
-          }
-        >
-          {TYPES.map((t) => (
-            <option key={t.value} value={t.value}>
-              {t.label}
-            </option>
-          ))}
-        </select>
-      </Field>
-      <div className="flex items-end">
-        <button
-          type="button"
-          disabled={!active}
-          onClick={() => void navigate({ search: {} })}
-          className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-40"
-        >
-          Clear filters
-        </button>
-      </div>
-    </form>
-  )
-}
-
-export const inputClass =
-  'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-slate-900 focus:outline-none'
-
-export function Field({
-  label,
-  children,
-}: Readonly<{ label: string; children: React.ReactNode }>) {
-  return (
-    <label className="flex flex-col gap-1 text-sm">
-      <span className="font-medium text-slate-600">{label}</span>
-      {children}
-    </label>
-  )
-}
-
-const KINDS: readonly TxKind[] = ['income', 'expense', 'transfer']
-
-function asKind(value: string): TxKind | undefined {
+/** Maps a Select or Tab value back to a transaction type; "all" and unknown values mean no filter. */
+function asKind(value: string | null): TxKind | undefined {
   return KINDS.find((kind) => kind === value)
 }

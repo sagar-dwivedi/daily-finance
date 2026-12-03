@@ -22,7 +22,7 @@ function DashboardError({ error }: ErrorComponentProps) {
   const message =
     error instanceof Error ? error.message : 'Something went wrong'
   return (
-    <p role="alert" className="rounded-xl bg-rose-50 p-5 text-rose-700">
+    <p role="alert" className="rounded-xl bg-danger-soft p-5 text-danger">
       {message}
     </p>
   )

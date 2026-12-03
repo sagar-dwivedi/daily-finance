@@ -2,14 +2,31 @@ import { useRouter } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import { Button } from '@ui-sdk/react/button'
 import {
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from '@ui-sdk/react/dialog'
+import {
   Field,
   FieldDescription,
   FieldError,
   FieldLabel,
 } from '@ui-sdk/react/field'
 import { Input } from '@ui-sdk/react/input'
-import { useState } from 'react'
+import {
+  NumberInput,
+  NumberInputControl,
+  NumberInputGroup,
+} from '@ui-sdk/react/number-input'
+import { Separator } from '@ui-sdk/react/separator'
+import { toast } from '@ui-sdk/react/toast'
+import { type SyntheticEvent, useState } from 'react'
 
+import { PageHeader } from '#/components/layout/PageHeader'
 import { formatPaise } from '#/lib/format'
 import { parseSignedRupees } from '#/lib/money'
 
@@ -26,27 +43,32 @@ export function AccountsView({
   const active = accounts.filter((a) => !a.archived)
   const archived = accounts.filter((a) => a.archived)
   return (
-    <div className="space-y-10">
-      <header>
-        <h1 className="text-2xl font-semibold">Accounts</h1>
-      </header>
+    <div className="space-y-8">
+      <PageHeader
+        title="Accounts"
+        description="Where your money sits. Archived accounts keep their history."
+        actions={<NewAccountDialog />}
+      />
 
-      <AccountForm />
-
-      <section>
-        <h2 className="mb-3 text-sm font-medium text-slate-500">Active</h2>
+      <section className="space-y-3">
+        <h2 className="text-sm font-medium text-subtle">Active</h2>
         {active.length === 0 ? (
-          <p className="text-slate-500">No active accounts yet.</p>
+          <p className="rounded-xl border border-dashed border-line p-8 text-center text-subtle">
+            No active accounts yet. Create one to start recording money.
+          </p>
         ) : (
           <AccountList accounts={active} />
         )}
       </section>
 
       {archived.length > 0 ? (
-        <section>
-          <h2 className="mb-3 text-sm font-medium text-slate-500">Archived</h2>
-          <AccountList accounts={archived} />
-        </section>
+        <>
+          <Separator />
+          <section className="space-y-3">
+            <h2 className="text-sm font-medium text-subtle">Archived</h2>
+            <AccountList accounts={archived} />
+          </section>
+        </>
       ) : null}
     </div>
   )
@@ -54,7 +76,7 @@ export function AccountsView({
 
 function AccountList({ accounts }: Readonly<{ accounts: AccountRow[] }>) {
   return (
-    <ul className="divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white">
+    <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
       {accounts.map((account) => (
         <AccountItem key={account.id} account={account} />
       ))}
@@ -76,6 +98,9 @@ function AccountItem({ account }: Readonly<{ account: AccountRow }>) {
       : archive({ data: { id: account.id } })
     return change
       .then(() => router.invalidate())
+      .then(() =>
+        toast(account.archived ? 'Account restored' : 'Account archived'),
+      )
       .catch((err: unknown) => {
         setError(err instanceof Error ? err.message : 'Something went wrong')
       })
@@ -87,54 +112,79 @@ function AccountItem({ account }: Readonly<{ account: AccountRow }>) {
         <p className="font-medium">
           {account.name}
           {account.archived ? (
-            <span className="ml-2 text-xs font-normal text-slate-500">
+            <span className="ml-2 text-xs font-normal text-subtle">
               archived
             </span>
           ) : null}
         </p>
-        <p className="text-sm text-slate-600 tabular-nums">
+        <p
+          className={`text-sm tabular-nums ${
+            account.balance < 0 ? 'text-expense' : 'text-subtle'
+          }`}
+        >
           {formatPaise(account.balance)}
         </p>
         {error ? (
-          <p role="alert" className="mt-1 text-sm text-rose-600">
+          <p role="alert" className="mt-1 text-sm text-danger">
             {error}
           </p>
         ) : null}
       </div>
-      <Button onClick={toggle} pendingAnnouncement="" className="text-sm">
+      <Button onClick={toggle}>
         {account.archived ? 'Unarchive' : 'Archive'}
       </Button>
     </li>
   )
 }
 
-function AccountForm() {
+function NewAccountDialog() {
+  const [open, setOpen] = useState(false)
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger render={<Button data-variant="solid" />}>
+        New account
+      </DialogTrigger>
+      <DialogBackdrop />
+      <DialogContent>
+        <div data-slot="stack">
+          <DialogTitle>New account</DialogTitle>
+          <DialogDescription>
+            Add a place your money sits, such as a bank, wallet or card.
+          </DialogDescription>
+        </div>
+        <AccountForm onCreated={() => setOpen(false)} />
+        <div data-slot="row">
+          <DialogClose>Cancel</DialogClose>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+function AccountForm({ onCreated }: Readonly<{ onCreated: () => void }>) {
   const router = useRouter()
   const create = useServerFn(createAccount)
   const [name, setName] = useState('')
-  const [openingBalance, setOpeningBalance] = useState('')
+  const [openingBalance, setOpeningBalance] = useState<number | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  async function submit(event: React.FormEvent<HTMLFormElement>) {
+  async function submit(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault()
     setError(null)
     try {
-      parseSignedRupees(openingBalance || '0') // reject bad text before the round trip
-      await create({ data: { name, openingBalance } })
-      setName('')
-      setOpeningBalance('')
+      const text = openingBalance === null ? '' : openingBalance.toFixed(2)
+      parseSignedRupees(text || '0') // reject bad text before the round trip
+      await create({ data: { name, openingBalance: text } })
       await router.invalidate()
+      toast('Account created')
+      onCreated()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong')
     }
   }
 
   return (
-    <form
-      onSubmit={submit}
-      className="max-w-md space-y-4 rounded-xl border border-slate-200 bg-white p-5"
-    >
-      <h2 className="font-medium">New account</h2>
+    <form onSubmit={submit} className="space-y-4">
       <Field name="name">
         <FieldLabel>Name</FieldLabel>
         <Input
@@ -148,20 +198,25 @@ function AccountForm() {
       </Field>
       <Field name="openingBalance">
         <FieldLabel>Opening balance (₹)</FieldLabel>
-        <Input
+        <NumberInput
           value={openingBalance}
           onValueChange={setOpeningBalance}
-          inputMode="decimal"
-          placeholder="0.00"
-        />
+          step={0.01}
+        >
+          <NumberInputGroup>
+            <NumberInputControl />
+          </NumberInputGroup>
+        </NumberInput>
         <FieldDescription>Use a minus sign for money you owe.</FieldDescription>
       </Field>
       {error ? (
-        <p role="alert" className="text-sm text-rose-600">
+        <p role="alert" className="text-sm text-danger">
           {error}
         </p>
       ) : null}
-      <Button type="submit">Create account</Button>
+      <Button type="submit" data-variant="solid">
+        Create account
+      </Button>
     </form>
   )
 }

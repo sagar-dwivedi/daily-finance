@@ -1,0 +1,55 @@
+/*
+ * App theme: warm paper neutrals, one muted ink-teal accent, and money colours
+ * that read like ink. Sets ui-sdk's tokens and the app's own colours on :root
+ * with light-dark(), so the light and dark schemes both work. Unlayered rules
+ * here win over the ui-sdk layer, so this file must come after web.css.
+ */
+:root {
+  color-scheme: light dark;
+  --ui-font-sans:
+    'Source Sans 3 Variable', ui-sans-serif, system-ui, sans-serif;
+
+  /* ui-sdk tokens */
+  --ui-background: light-dark(#ffffff, #201e1b);
+  --ui-foreground: light-dark(#24221e, #ece8e0);
+  --ui-muted: light-dark(#efebe3, #2a2823);
+  --ui-muted-foreground: light-dark(#6e6a62, #a39e94);
+  --ui-border: light-dark(#e4dfd6, #34312c);
+  --ui-input: light-dark(#cfc8bc, #4a463e);
+  --ui-primary: light-dark(#2e5e63, #7fb7b9);
+  --ui-primary-foreground: light-dark(#ffffff, #142a2b);
+  --ui-destructive: light-dark(#a8473a, #e0917f);
+  --ui-ring: light-dark(#2e5e63, #7fb7b9);
+  --ui-ring-border: light-dark(#2e5e63, #7fb7b9);
+  --ui-overlay: light-dark(rgb(36 34 30 / 0.35), rgb(0 0 0 / 0.6));
+  --ui-shadow: light-dark(
+    0 1px 2px rgb(36 34 30 / 0.06),
+    0 1px 2px rgb(0 0 0 / 0.4)
+  );
+  --ui-radius: 0.5rem;
+
+  /* app colours */
+  --app-canvas: light-dark(#f7f5f0, #171614);
+  --app-income: light-dark(#3e7a4e, #8dc79a);
+  --app-expense: light-dark(#a8473a, #e0917f);
+  --app-danger-soft: light-dark(#f6e9e6, #3a211c);
+}
+
+body {
+  font-family: var(--ui-font-sans);
+}
+
+@theme inline {
+  --color-ink: var(--ui-foreground);
+  --color-surface: var(--ui-background);
+  --color-line: var(--ui-border);
+  --color-muted: var(--ui-muted);
+  --color-subtle: var(--ui-muted-foreground);
+  --color-brand: var(--ui-primary);
+  --color-brand-foreground: var(--ui-primary-foreground);
+  --color-danger: var(--ui-destructive);
+  --color-danger-soft: var(--app-danger-soft);
+  --color-canvas: var(--app-canvas);
+  --color-income: var(--app-income);
+  --color-expense: var(--app-expense);
+}

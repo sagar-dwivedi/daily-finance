@@ -1,7 +1,13 @@
 // Server-side only: called from server functions, never from components.
 // The API is private to the server, so the browser never receives its URL.
+// oxlint-disable-next-line import/no-unassigned-import -- side-effect import marks this file server-only
+import '@tanstack/react-start/server-only'
 
-const baseUrl = process.env.API_URL ?? 'http://127.0.0.1:3001'
+// Read per request, not at module load: env values are not reliably present
+// before a request on every runtime.
+function baseUrl(): string {
+  return process.env.API_URL ?? 'http://127.0.0.1:3001'
+}
 
 export class ApiError extends Error {
   constructor(
@@ -24,7 +30,7 @@ async function apiRequest<T>(
 ): Promise<T> {
   let response: Response
   try {
-    response = await fetch(new URL(path, baseUrl), {
+    response = await fetch(new URL(path, baseUrl()), {
       method,
       headers:
         body === undefined ? undefined : { 'content-type': 'application/json' },

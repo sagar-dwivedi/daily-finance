@@ -1,7 +1,43 @@
 import { useNavigate, useRouter } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
-import { useState } from 'react'
+import {
+  AlertDialog,
+  AlertDialogClose,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from '@ui-sdk/react/alert-dialog'
+import { Button } from '@ui-sdk/react/button'
+import { DateInput } from '@ui-sdk/react/date-input'
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldLabel,
+} from '@ui-sdk/react/field'
+import { Input } from '@ui-sdk/react/input'
+import {
+  NumberInput,
+  NumberInputControl,
+  NumberInputGroup,
+} from '@ui-sdk/react/number-input'
+import {
+  SegmentedControl,
+  SegmentedControlIndicator,
+  SegmentedControlItem,
+} from '@ui-sdk/react/segmented-control'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@ui-sdk/react/select'
+import { toast } from '@ui-sdk/react/toast'
+import { type SyntheticEvent, useState } from 'react'
 
+import { PageHeader } from '#/components/layout/PageHeader'
 import { parseRupees } from '#/lib/money'
 
 import {
@@ -9,16 +45,24 @@ import {
   deleteTransaction,
   updateTransaction,
 } from './server'
-import { Field, inputClass } from './TransactionsView'
-import type { FormOptions, NewTransaction, TransactionDraft } from './types'
+import type {
+  FormAccount,
+  FormCategory,
+  FormOptions,
+  NewTransaction,
+  TransactionDraft,
+  TxKind,
+} from './types'
+
+/** Stands in for "no category" in a Select, since an empty value isn't an option. */
+const NO_CATEGORY = 'none'
 
 type Props =
   | { mode: 'create'; options: FormOptions; initial?: undefined }
   | { mode: 'edit'; options: FormOptions; initial: TransactionDraft }
 
 export function TransactionForm(props: Props) {
-  const { options } = props
-  const initial = props.initial
+  const { options, initial } = props
   const router = useRouter()
   const navigate = useNavigate()
   const create = useServerFn(createTransaction)
@@ -39,18 +83,17 @@ export function TransactionForm(props: Props) {
   )
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
-  const [confirmDelete, setConfirmDelete] = useState(false)
 
   const locked = initial?.deleted === true
   const set = (patch: Partial<NewTransaction>) =>
     setDraft((current) => ({ ...current, ...patch }))
 
-  // Only categories of the matching type; keep the current one even if archived.
+  // Categories of the matching type; keep the current one even if archived.
   const categories = options.categories.filter(
     (c) => c.type === draft.kind && (!c.archived || c.id === draft.categoryId),
   )
 
-  async function save(event: React.FormEvent) {
+  async function save(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault()
     setError(null)
     setSaving(true)
@@ -72,6 +115,7 @@ export function TransactionForm(props: Props) {
       }
       // Balances on the dashboard and the list both come from loaders.
       await router.invalidate()
+      toast(props.mode === 'create' ? 'Transaction recorded' : 'Changes saved')
       await navigate({ to: '/transactions' })
     } catch (err) {
       setError(messageOf(err))
@@ -86,6 +130,7 @@ export function TransactionForm(props: Props) {
     try {
       await remove({ data: { id: initial.id } })
       await router.invalidate()
+      toast('Transaction deleted')
       await navigate({ to: '/transactions' })
     } catch (err) {
       setError(messageOf(err))
@@ -95,215 +140,232 @@ export function TransactionForm(props: Props) {
 
   return (
     <form onSubmit={save} className="mx-auto max-w-xl space-y-6">
-      <h1 className="text-2xl font-semibold">
-        {props.mode === 'create' ? 'New transaction' : 'Edit transaction'}
-      </h1>
+      <PageHeader
+        title={props.mode === 'create' ? 'New transaction' : 'Edit transaction'}
+      />
 
       {locked ? (
-        <output className="block rounded-lg bg-slate-100 p-3 text-slate-600">
+        <output className="block rounded-lg bg-muted p-3 text-subtle">
           This transaction was deleted and can't be changed.
         </output>
       ) : null}
 
-      {props.mode === 'create' ? (
-        <fieldset className="grid grid-cols-3 gap-2">
-          <legend className="mb-2 text-sm font-medium text-slate-600">
-            Type
-          </legend>
-          {(['expense', 'income', 'transfer'] as const).map((kind) => (
-            <label
-              key={kind}
-              className={`cursor-pointer rounded-lg border px-3 py-2 text-center text-sm capitalize ${
-                draft.kind === kind
-                  ? 'border-slate-900 bg-slate-900 text-white'
-                  : 'border-slate-300 text-slate-700'
-              }`}
-            >
-              <input
-                type="radio"
-                name="kind"
-                value={kind}
-                checked={draft.kind === kind}
-                onChange={() => set({ kind, categoryId: '' })}
-                className="sr-only"
-              />
-              {kind}
-            </label>
-          ))}
-        </fieldset>
-      ) : (
-        <p className="text-sm text-slate-500">
-          Type: <span className="font-medium capitalize">{draft.kind}</span>
-        </p>
-      )}
-
-      <Field label="Amount (₹)">
-        <input
-          className={inputClass}
-          inputMode="decimal"
-          placeholder="0.00"
-          value={draft.amount}
-          disabled={locked}
-          onChange={(e) => set({ amount: e.target.value })}
-          required
-        />
+      <Field name="kind">
+        <FieldLabel>Type</FieldLabel>
+        <SegmentedControl
+          aria-label="Type"
+          value={draft.kind}
+          disabled={props.mode === 'edit' || locked}
+          onValueChange={(value) => {
+            if (value !== null && isKind(value))
+              set({ kind: value, categoryId: '' })
+          }}
+        >
+          <SegmentedControlIndicator />
+          <SegmentedControlItem value="expense">Expense</SegmentedControlItem>
+          <SegmentedControlItem value="income">Income</SegmentedControlItem>
+          <SegmentedControlItem value="transfer">Transfer</SegmentedControlItem>
+        </SegmentedControl>
       </Field>
 
-      <Field label="Date">
-        <input
-          type="date"
-          className={inputClass}
-          value={draft.date}
+      <Field name="amount">
+        <FieldLabel>Amount (₹)</FieldLabel>
+        <NumberInput
+          value={draft.amount === '' ? null : Number(draft.amount)}
+          onValueChange={(value) =>
+            set({ amount: value === null ? '' : value.toFixed(2) })
+          }
+          min={0}
+          step={0.01}
           disabled={locked}
-          onChange={(e) => set({ date: e.target.value })}
+        >
+          <NumberInputGroup>
+            <NumberInputControl />
+          </NumberInputGroup>
+        </NumberInput>
+        <FieldError />
+      </Field>
+
+      <Field name="date">
+        <FieldLabel>Date</FieldLabel>
+        <DateInput
+          value={draft.date || null}
+          onValueChange={(value) => set({ date: value ?? '' })}
+          disabled={locked}
           required
         />
+        <FieldError />
       </Field>
 
       {draft.kind === 'transfer' ? (
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="From">
-            <AccountSelect
-              value={draft.fromAccountId}
-              options={options}
-              disabled={locked}
-              onChange={(fromAccountId) => set({ fromAccountId })}
-            />
-          </Field>
-          <Field label="To">
-            <AccountSelect
-              value={draft.toAccountId}
-              options={options}
-              disabled={locked}
-              onChange={(toAccountId) => set({ toAccountId })}
-            />
-          </Field>
+          <AccountField
+            label="From"
+            name="fromAccount"
+            value={draft.fromAccountId}
+            accounts={options.accounts}
+            disabled={locked}
+            onChange={(fromAccountId) => set({ fromAccountId })}
+          />
+          <AccountField
+            label="To"
+            name="toAccount"
+            value={draft.toAccountId}
+            accounts={options.accounts}
+            disabled={locked}
+            onChange={(toAccountId) => set({ toAccountId })}
+          />
         </div>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Account">
-            <AccountSelect
-              value={draft.accountId}
-              options={options}
-              disabled={locked}
-              onChange={(accountId) => set({ accountId })}
-            />
-          </Field>
-          <Field label="Category">
-            <select
-              className={inputClass}
-              value={draft.categoryId}
-              disabled={locked}
-              onChange={(e) => set({ categoryId: e.target.value })}
-            >
-              <option value="">No category</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name}
-                  {c.archived ? ' (archived)' : ''}
-                </option>
-              ))}
-            </select>
-          </Field>
+          <AccountField
+            label="Account"
+            name="account"
+            value={draft.accountId}
+            accounts={options.accounts}
+            disabled={locked}
+            onChange={(accountId) => set({ accountId })}
+          />
+          <CategoryField
+            categories={categories}
+            value={draft.categoryId}
+            disabled={locked}
+            onChange={(categoryId) => set({ categoryId })}
+          />
         </div>
       )}
 
-      <Field label="Description">
-        <input
-          className={inputClass}
-          maxLength={500}
+      <Field name="description">
+        <FieldLabel>Description</FieldLabel>
+        <Input
           value={draft.description}
+          onValueChange={(description) => set({ description })}
           disabled={locked}
-          onChange={(e) => set({ description: e.target.value })}
+          maxLength={500}
         />
+        <FieldDescription>Optional.</FieldDescription>
       </Field>
 
       {error ? (
-        <p role="alert" className="rounded-lg bg-rose-50 p-3 text-rose-700">
+        <p role="alert" className="rounded-lg bg-danger-soft p-3 text-danger">
           {error}
         </p>
       ) : null}
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
         {props.mode === 'edit' && !locked ? (
-          confirmDelete ? (
-            <div className="flex items-center gap-2 text-sm">
-              <span className="text-slate-600">Delete this transaction?</span>
-              <button
-                type="button"
+          <AlertDialog>
+            <AlertDialogTrigger>Delete</AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogTitle>Delete this transaction?</AlertDialogTitle>
+              <AlertDialogDescription>
+                It stops counting toward balances. You can't undo this here.
+              </AlertDialogDescription>
+              <AlertDialogClose>Keep it</AlertDialogClose>
+              <AlertDialogClose
+                data-variant="destructive"
+                value="confirm"
                 onClick={() => void destroy()}
-                disabled={saving}
-                className="rounded-lg bg-rose-600 px-3 py-2 font-medium text-white disabled:opacity-50"
               >
-                Yes, delete
-              </button>
-              <button
-                type="button"
-                onClick={() => setConfirmDelete(false)}
-                className="rounded-lg px-3 py-2 text-slate-600 hover:bg-slate-100"
-              >
-                Keep it
-              </button>
-            </div>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setConfirmDelete(true)}
-              className="rounded-lg px-3 py-2 text-sm font-medium text-rose-600 hover:bg-rose-50"
-            >
-              Delete
-            </button>
-          )
+                Delete
+              </AlertDialogClose>
+            </AlertDialogContent>
+          </AlertDialog>
         ) : (
           <span />
         )}
 
-        <button
-          type="submit"
-          disabled={saving || locked}
-          className="rounded-lg bg-slate-900 px-5 py-2 text-sm font-medium text-white disabled:opacity-50"
-        >
+        <Button type="submit" data-variant="solid" disabled={saving || locked}>
           {saving
             ? 'Saving…'
             : props.mode === 'create'
               ? 'Record'
               : 'Save changes'}
-        </button>
+        </Button>
       </div>
     </form>
   )
 }
 
-function AccountSelect({
+function AccountField({
+  label,
+  name,
   value,
-  options,
+  accounts,
   disabled,
   onChange,
 }: Readonly<{
+  label: string
+  name: string
   value: string
-  options: FormOptions
+  accounts: FormAccount[]
   disabled: boolean
   onChange: (id: string) => void
 }>) {
   return (
-    <select
-      className={inputClass}
-      value={value}
-      disabled={disabled}
-      onChange={(e) => onChange(e.target.value)}
-      required
-    >
-      <option value="" disabled>
-        Choose an account
-      </option>
-      {options.accounts.map((a) => (
-        <option key={a.id} value={a.id}>
-          {a.name}
-          {a.archived ? ' (archived)' : ''}
-        </option>
-      ))}
-    </select>
+    <Field name={name}>
+      <FieldLabel>{label}</FieldLabel>
+      <Select
+        value={value || null}
+        onValueChange={(next) => onChange(next ?? '')}
+        disabled={disabled}
+      >
+        <SelectTrigger>
+          <SelectValue placeholder="Choose an account" />
+        </SelectTrigger>
+        <SelectContent>
+          {accounts.map((account) => (
+            <SelectItem key={account.id} value={account.id}>
+              {account.name}
+              {account.archived ? ' (archived)' : ''}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </Field>
   )
+}
+
+function CategoryField({
+  categories,
+  value,
+  disabled,
+  onChange,
+}: Readonly<{
+  categories: FormCategory[]
+  value: string
+  disabled: boolean
+  onChange: (id: string) => void
+}>) {
+  return (
+    <Field name="category">
+      <FieldLabel>Category</FieldLabel>
+      <Select
+        value={value || NO_CATEGORY}
+        onValueChange={(next) =>
+          onChange(next === null || next === NO_CATEGORY ? '' : next)
+        }
+        disabled={disabled}
+      >
+        <SelectTrigger>
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={NO_CATEGORY}>No category</SelectItem>
+          {categories.map((category) => (
+            <SelectItem key={category.id} value={category.id}>
+              {category.name}
+              {category.archived ? ' (archived)' : ''}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </Field>
+  )
+}
+
+function isKind(value: string): value is TxKind {
+  return value === 'income' || value === 'expense' || value === 'transfer'
 }
 
 function messageOf(error: unknown): string {

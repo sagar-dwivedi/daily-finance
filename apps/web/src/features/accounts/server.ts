@@ -3,6 +3,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { apiGet, apiPost } from '#/lib/api'
 import { parseSignedRupees } from '#/lib/money'
 import { noStore } from '#/lib/no-store'
+import { record, requiredText, rupees } from '#/lib/validate'
 import type {
   AccountBalanceResponse,
   AccountResponse,
@@ -13,6 +14,12 @@ export type AccountRow = {
   name: string
   archived: boolean
   balance: number
+}
+
+const ID_MAX = 200
+
+function parseId(input: unknown): string {
+  return requiredText(record(input).id, 'Account', ID_MAX)
 }
 
 /** Every account, active first, each with its current balance in paise. */
@@ -45,12 +52,19 @@ export const listAccounts = createServerFn({ method: 'GET' }).handler(
 )
 
 export const createAccount = createServerFn({ method: 'POST' })
-  .validator((input: { name: string; openingBalance: string }) => input)
+  .validator((input: unknown) => {
+    const data = record(input)
+    return {
+      name: requiredText(data.name, 'Name', 100).trim(),
+      // Opening balance may be blank (zero) or negative; the API checks the rest.
+      openingBalance: rupees(data.openingBalance, 'Opening balance', true),
+    }
+  })
   .handler(async ({ data }) => {
     noStore()
     const account = await apiPost<AccountResponse>('/accounts', {
-      name: data.name.trim(),
-      openingBalance: data.openingBalance.trim()
+      name: data.name,
+      openingBalance: data.openingBalance
         ? parseSignedRupees(data.openingBalance)
         : 0,
     })
@@ -58,7 +72,7 @@ export const createAccount = createServerFn({ method: 'POST' })
   })
 
 export const archiveAccount = createServerFn({ method: 'POST' })
-  .validator((input: { id: string }) => input)
+  .validator((input: unknown) => ({ id: parseId(input) }))
   .handler(async ({ data }) => {
     noStore()
     await apiPost<AccountResponse>(`/accounts/${data.id}/archive`, {})
@@ -66,7 +80,7 @@ export const archiveAccount = createServerFn({ method: 'POST' })
   })
 
 export const unarchiveAccount = createServerFn({ method: 'POST' })
-  .validator((input: { id: string }) => input)
+  .validator((input: unknown) => ({ id: parseId(input) }))
   .handler(async ({ data }) => {
     noStore()
     await apiPost<AccountResponse>(`/accounts/${data.id}/unarchive`, {})

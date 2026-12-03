@@ -3,6 +3,16 @@ import { createServerFn } from '@tanstack/react-start'
 import { apiDelete, apiGet, apiPatch, apiPost } from '#/lib/api'
 import { dayAfter, dayStart, todayInput } from '#/lib/dates'
 import { noStore } from '#/lib/no-store'
+import {
+  kindOf,
+  optionalDay,
+  optionalKind,
+  optionalText,
+  record,
+  requiredDay,
+  requiredText,
+  rupees,
+} from '#/lib/validate'
 import type {
   AccountResponse,
   CategoryResponse,
@@ -24,6 +34,29 @@ import type {
   TransactionFilters,
   TransactionRow,
 } from './types'
+
+const ID_MAX = 200
+const DESCRIPTION_MAX = 500
+
+/** Everything the server accepts for a new or edited transaction, checked first. */
+function parseTransaction(input: unknown): NewTransaction {
+  const data = record(input)
+  const kind = kindOf(data.kind)
+  return {
+    kind,
+    amount: rupees(data.amount, 'Amount'),
+    date: requiredDay(data.date, 'Date'),
+    description: optionalText(data.description, 'Description', DESCRIPTION_MAX),
+    accountId: optionalText(data.accountId, 'Account', ID_MAX),
+    categoryId: optionalText(data.categoryId, 'Category', ID_MAX),
+    fromAccountId: optionalText(data.fromAccountId, 'From account', ID_MAX),
+    toAccountId: optionalText(data.toAccountId, 'To account', ID_MAX),
+  }
+}
+
+function parseId(input: unknown): string {
+  return requiredText(record(input).id, 'Transaction', ID_MAX)
+}
 
 async function loadNames() {
   const [accounts, categories] = await Promise.all([
@@ -49,7 +82,17 @@ export const getFormOptions = createServerFn({ method: 'GET' }).handler(
 
 /** Transactions matching the filters, newest first. `to` is inclusive. */
 export const listTransactions = createServerFn({ method: 'GET' })
-  .validator((filters: TransactionFilters) => filters)
+  .validator((input: unknown): TransactionFilters => {
+    const data = record(input)
+    return {
+      from: optionalDay(data.from, 'From'),
+      to: optionalDay(data.to, 'To'),
+      accountId: optionalText(data.accountId, 'Account', ID_MAX) || undefined,
+      categoryId:
+        optionalText(data.categoryId, 'Category', ID_MAX) || undefined,
+      type: optionalKind(data.type),
+    }
+  })
   .handler(async ({ data }): Promise<TransactionRow[]> => {
     noStore()
     const params = new URLSearchParams()
@@ -69,7 +112,7 @@ export const listTransactions = createServerFn({ method: 'GET' })
   })
 
 export const getTransactionForEdit = createServerFn({ method: 'GET' })
-  .validator((input: { id: string }) => input)
+  .validator((input: unknown) => ({ id: parseId(input) }))
   .handler(async ({ data }): Promise<TransactionDraft> => {
     noStore()
     const tx = await apiGet<TransactionResponse>(`/transactions/${data.id}`)
@@ -77,7 +120,7 @@ export const getTransactionForEdit = createServerFn({ method: 'GET' })
   })
 
 export const createTransaction = createServerFn({ method: 'POST' })
-  .validator((input: NewTransaction) => input)
+  .validator((input: unknown): NewTransaction => parseTransaction(input))
   .handler(async ({ data }) => {
     noStore()
     const tx = await apiPost<TransactionResponse>(
@@ -88,7 +131,17 @@ export const createTransaction = createServerFn({ method: 'POST' })
   })
 
 export const updateTransaction = createServerFn({ method: 'POST' })
-  .validator((input: EditTransaction) => input)
+  .validator((input: unknown): EditTransaction => {
+    const fields = parseTransaction(input)
+    return {
+      id: parseId(input),
+      kind: fields.kind,
+      amount: fields.amount,
+      date: fields.date,
+      description: fields.description,
+      categoryId: fields.categoryId,
+    }
+  })
   .handler(async ({ data }) => {
     noStore()
     const tx = await apiPatch<TransactionResponse>(
@@ -99,7 +152,7 @@ export const updateTransaction = createServerFn({ method: 'POST' })
   })
 
 export const deleteTransaction = createServerFn({ method: 'POST' })
-  .validator((input: { id: string }) => input)
+  .validator((input: unknown) => ({ id: parseId(input) }))
   .handler(async ({ data }) => {
     noStore()
     await apiDelete(`/transactions/${data.id}`)

@@ -1,5 +1,11 @@
 // Server-side only: uses Temporal, which the Bun runtime provides. Calendar
 // dates are India Standard Time, which is what the user sees and types.
+// oxlint-disable-next-line import/no-unassigned-import -- side-effect import marks this file server-only
+import '@tanstack/react-start/server-only'
+// Global `Temporal` types for editors whose bundled TypeScript predates the
+// built-in lib (the same import the domain package uses).
+// oxlint-disable-next-line import/no-empty-named-blocks
+import type {} from 'temporal-spec/global'
 
 const ZONE = 'Asia/Kolkata'
 
