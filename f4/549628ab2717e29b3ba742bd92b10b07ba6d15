@@ -1,0 +1,40 @@
+apps/web/src/routes/index.tsx
+  s_2d73e153b7daed::t_11181615bb9712 9
+  s_2d73e153b7daed::t_e8bd30bf8affab 1
+apps/web/src/router.tsx
+  s_2d73e153b7daed::t_8d096d9b1e3261 3-4,10-11
+package.json
+  s_2d73e153b7daed::t_2a1a68ea5d2e92 21
+apps/web/src/routes/transactions/index.tsx
+  s_2d73e153b7daed::t_11181615bb9712 39
+apps/web/src/routes/accounts/index.tsx
+  s_2d73e153b7daed::t_11181615bb9712 12
+apps/web/src/components/layout/RouteError.tsx
+  s_2d73e153b7daed::t_ccc0d352d21383 1-34
+apps/web/src/routes/transactions/new.tsx
+  s_2d73e153b7daed::t_11181615bb9712 9
+.oxlintrc.json
+  s_2d73e153b7daed::t_011385943d10d9 30-31,46-50
+  s_2d73e153b7daed::t_a550be323e08f2 51
+apps/web/src/routes/transactions/$id.tsx
+  s_2d73e153b7daed::t_11181615bb9712 18
+  s_2d73e153b7daed::t_aa22b54bea7fd9 1
+bun.lock
+  s_2d73e153b7daed::t_1045f527e7e12e 8,118-121,142-155,158-169,180-183,390-391,454-459,466-479,526-531,538-539,542-543,548-549,562-563,568-569,588-605,610-615,620-627,632-633,638-649,652-653,662-665,668-669,672-673,698-699,706-707,714-715,720-721,728-735,744-745,748-751,762,768-771,790-791,796-797,810-811,820-823,830-831,834-839,856-857
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "f4549628ab2717e29b3ba742bd92b10b07ba6d15",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-haiku-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
