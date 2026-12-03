@@ -1,9 +1,37 @@
-// Server-side only: uses Temporal, which the Bun runtime provides.
+// Server-side only: uses Temporal, which the Bun runtime provides. Calendar
+// dates are India Standard Time, which is what the user sees and types.
 
-/** The calendar date of an instant in India Standard Time, e.g. "5 Jan 2026". */
+const ZONE = 'Asia/Kolkata'
+
+/** The calendar date of an instant, e.g. "5 Jan 2026". */
 export function formatDate(instant: string): string {
   return Temporal.Instant.from(instant)
-    .toZonedDateTimeISO('Asia/Kolkata')
+    .toZonedDateTimeISO(ZONE)
     .toPlainDate()
     .toLocaleString('en-IN', { dateStyle: 'medium' })
+}
+
+/** "2026-01-05" -> the instant at the start of that day in IST. */
+export function dayStart(date: string): string {
+  return Temporal.PlainDate.from(date)
+    .toZonedDateTime({ timeZone: ZONE })
+    .toInstant()
+    .toString()
+}
+
+/** The start of the day after `date`; a filter bound that makes `date` inclusive. */
+export function dayAfter(date: string): string {
+  return dayStart(Temporal.PlainDate.from(date).add({ days: 1 }).toString())
+}
+
+/** An instant as the "YYYY-MM-DD" a date input shows, in IST. */
+export function instantToDateInput(instant: string): string {
+  return Temporal.Instant.from(instant)
+    .toZonedDateTimeISO(ZONE)
+    .toPlainDate()
+    .toString()
+}
+
+export function todayInput(): string {
+  return Temporal.Now.plainDateISO(ZONE).toString()
 }
