@@ -1,0 +1,55 @@
+packages/domain/src/category/category.ts
+  s_2d73e153b7daed::t_eb82ef1c916248 1
+packages/domain/src/account/account.ts
+  s_2d73e153b7daed::t_eb82ef1c916248 2
+packages/domain/src/account/account.test.ts
+  s_2d73e153b7daed::t_eb82ef1c916248 4,23,26
+packages/application/src/use-cases/accounts.ts
+  s_2d73e153b7daed::t_fb773fcd1f389e 1-16
+packages/domain/src/index.ts
+  s_2d73e153b7daed::t_eb82ef1c916248 6
+packages/application/src/use-cases/references.ts
+  s_2d73e153b7daed::t_fb773fcd1f389e 1-44
+packages/domain/src/money/money.ts
+  s_2d73e153b7daed::t_eb82ef1c916248 1
+packages/application/src/use-cases/categories.ts
+  s_2d73e153b7daed::t_fb773fcd1f389e 1-30
+packages/domain/src/shared/errors.ts
+  s_2d73e153b7daed::t_eb82ef1c916248 1-15
+packages/application/src/use-cases/accounts.test.ts
+  s_2d73e153b7daed::t_fb773fcd1f389e 1-35
+packages/application/src/index.ts
+  s_2d73e153b7daed::t_fb773fcd1f389e 3-5
+packages/application/src/use-cases/transactions.ts
+  s_2d73e153b7daed::t_fb773fcd1f389e 1-169
+packages/domain/src/money/money.test.ts
+  s_2d73e153b7daed::t_eb82ef1c916248 3,14-15,30-31
+packages/application/src/use-cases/transactions.test.ts
+  s_2d73e153b7daed::t_fb773fcd1f389e 1-330
+packages/domain/src/transaction/transaction.test.ts
+  s_2d73e153b7daed::t_eb82ef1c916248 6,63-65,68-70,72,74,110,120,213,233,247,262,271,321-323
+packages/application/src/use-cases/categories.test.ts
+  s_2d73e153b7daed::t_fb773fcd1f389e 1-59
+packages/domain/src/transaction/transaction.ts
+  s_2d73e153b7daed::t_eb82ef1c916248 4
+packages/domain/src/shared/test-helpers.ts
+  s_2d73e153b7daed::t_eb82ef1c916248 1-11
+packages/domain/src/category/category.test.ts
+  s_2d73e153b7daed::t_eb82ef1c916248 3,24,27,32,34,45-47
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "82b67faddc3753a9fcb214897282d23a95849987",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
