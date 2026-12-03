@@ -3,6 +3,7 @@ import { Elysia } from 'elysia'
 import {
   deleteTransaction,
   editTransaction,
+  getTransaction,
   listTransactions,
   recordTransaction,
   type Deps,
@@ -39,6 +40,14 @@ export const transactionRoutes = (deps: Deps) =>
                 ...(to === undefined ? {} : { to: parseInstant(to) }),
               })
             ).map(toTransactionResponse),
+        )
+        .get(
+          '/:id',
+          { response: { 200: TransactionResponse } },
+          async ({ params }) =>
+            toTransactionResponse(
+              await getTransaction(deps, { id: params.id }),
+            ),
         )
         .post(
           '',

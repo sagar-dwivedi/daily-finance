@@ -167,3 +167,14 @@ export function listTransactions(
   }
   return deps.transactions.list(filter)
 }
+
+/** Includes soft-deleted transactions, so an edit screen can show them. */
+export async function getTransaction(
+  deps: Deps,
+  input: { id: string },
+): Promise<Transaction> {
+  const tx = await deps.transactions.findById(TransactionId.of(input.id))
+  if (!tx)
+    throw new ApplicationError('NOT_FOUND', `Transaction ${input.id} not found`)
+  return tx
+}

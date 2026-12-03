@@ -353,6 +353,7 @@ describe('OpenAPI docs', () => {
     ).toEqual(['201', '400', '404', '409', '422', '500'])
     expect(Object.keys(doc.paths['/transactions/{id}']!).toSorted()).toEqual([
       'delete',
+      'get',
       'patch',
     ])
 
@@ -426,5 +427,31 @@ describe('balances and archiving', () => {
     expect((await call('GET', '/accounts/nope/balance')).status).toBe(404)
     expect((await call('POST', '/accounts/nope/archive')).status).toBe(404)
     expect((await call('POST', '/categories/nope/archive')).status).toBe(404)
+  })
+})
+
+describe('fetch one transaction', () => {
+  test('returns the transaction, including a deleted one; unknown ids are 404', async () => {
+    const acct = idOf(
+      await call('POST', '/accounts', { name: 'Single', openingBalance: 0 }),
+    )
+    const id = idOf(
+      await call('POST', '/transactions', {
+        type: 'income',
+        amount: 42,
+        accountId: acct,
+        occurredAt: '2026-01-07T00:00:00Z',
+      }),
+    )
+    expect(await call('GET', `/transactions/${id}`)).toMatchObject({
+      status: 200,
+      body: { id, amount: 42, deletedAt: null },
+    })
+    await call('DELETE', `/transactions/${id}`)
+    expect(await call('GET', `/transactions/${id}`)).toMatchObject({
+      status: 200,
+      body: { id, deletedAt: '2026-01-10T10:00:00Z' },
+    })
+    expect((await call('GET', '/transactions/nope')).status).toBe(404)
   })
 })
