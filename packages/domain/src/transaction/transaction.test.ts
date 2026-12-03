@@ -347,3 +347,40 @@ test('restore keeps stored timestamps and re-checks invariants', () => {
     'INVALID_TRANSACTION',
   )
 })
+
+test('restore keeps every stored timestamp exactly, unlike create or update', () => {
+  const removed = Transaction.remove(expense(), later)
+  const restored = Transaction.restore(removed)
+  expect(restored.createdAt.equals(now)).toBe(true)
+  expect(restored.updatedAt.equals(later)).toBe(true)
+  expect(restored.deletedAt?.equals(later)).toBe(true)
+})
+
+// Deliberately malformed input, which the types would otherwise forbid.
+const restore = (value: object) =>
+  errorCode(() =>
+    // oxlint-disable-next-line typescript/no-unsafe-type-assertion
+    Transaction.restore(value as Transaction),
+  )
+
+test('restore rejects malformed stored rows', () => {
+  const base = expense()
+
+  expect(restore({ ...base, createdAt: undefined })).toBe('INVALID_TRANSACTION')
+  expect(restore({ ...base, updatedAt: '2026-01-10' })).toBe(
+    'INVALID_TRANSACTION',
+  )
+  expect(restore({ ...base, deletedAt: 'later' })).toBe('INVALID_TRANSACTION')
+  expect(restore({ ...base, accountId: undefined })).toBe('INVALID_TRANSACTION')
+  expect(restore({ ...base, fromAccountId: bank })).toBe('INVALID_TRANSACTION')
+  expect(restore({ ...base, type: 'refund' })).toBe('INVALID_TRANSACTION')
+  expect(restore({ ...transfer(), categoryId: food })).toBe(
+    'INVALID_TRANSACTION',
+  )
+  expect(restore({ ...transfer(), accountId: cash })).toBe(
+    'INVALID_TRANSACTION',
+  )
+  expect(restore({ ...transfer(), fromAccountId: undefined })).toBe(
+    'INVALID_TRANSACTION',
+  )
+})

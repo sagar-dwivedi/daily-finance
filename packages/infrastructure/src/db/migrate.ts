@@ -4,11 +4,14 @@ import { migrate } from 'drizzle-orm/bun-sqlite/migrator'
 
 import type { Db } from './connection'
 
-const migrationsFolder = fileURLToPath(
-  new URL('../../drizzle', import.meta.url),
-)
+const defaultFolder = fileURLToPath(new URL('../../drizzle', import.meta.url))
 
-/** Applies unapplied migrations, each in a transaction; completed ones are skipped. */
-export function runMigrations(db: Db): void {
+/**
+ * Applies unapplied migrations. Each migration runs in its own transaction
+ * (BEGIN/COMMIT, ROLLBACK on error) and is recorded only when it commits, so a
+ * failed one leaves no schema changes and is retried by the next run.
+ * Nothing calls this implicitly: open the database, then run it explicitly.
+ */
+export function runMigrations(db: Db, migrationsFolder = defaultFolder): void {
   migrate(db, { migrationsFolder })
 }

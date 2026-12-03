@@ -132,6 +132,16 @@ export function repositoryContract(
       expect(await categories.findByName('expense', 'Travel')).toBeUndefined()
     })
 
+    test('name case folding is ASCII-only, so non-ASCII letters stay distinct', async () => {
+      const { categories } = await make()
+      const cafe = CategoryId.of('cafe')
+      await categories.save(
+        Category.create({ id: cafe, name: 'Café', type: 'expense' }),
+      )
+      expect((await categories.findByName('expense', 'CAFé'))?.id).toBe(cafe)
+      expect(await categories.findByName('expense', 'CAFÉ')).toBeUndefined()
+    })
+
     test('list filters by type and hides archived unless asked', async () => {
       const { categories } = await make()
       const archived = Category.archive(

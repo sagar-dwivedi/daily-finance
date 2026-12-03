@@ -125,12 +125,43 @@ export const Transaction = {
    * timestamps, after re-checking the invariants. Does not touch the clock.
    */
   restore(tx: Transaction): Transaction {
-    assertPositive(tx.amount)
-    if (tx.type === 'transfer' && tx.fromAccountId === tx.toAccountId) {
-      invalid('Transfer accounts must be different')
+    // Input comes from storage, so check at runtime what the types promise.
+    if (typeof tx.id !== 'string' || !tx.id.trim()) {
+      invalid('Stored transaction has no id')
     }
+    if (
+      !(tx.occurredAt instanceof Temporal.Instant) ||
+      !(tx.createdAt instanceof Temporal.Instant) ||
+      !(tx.updatedAt instanceof Temporal.Instant) ||
+      (tx.deletedAt !== undefined &&
+        !(tx.deletedAt instanceof Temporal.Instant))
+    ) {
+      invalid('Stored transaction timestamps must be instants')
+    }
+    assertPositive(tx.amount)
 
-    return tx
+    switch (tx.type) {
+      case 'income':
+      case 'expense':
+        if (!tx.accountId) invalid('Income and expense need an account')
+        if ('fromAccountId' in tx || 'toAccountId' in tx) {
+          invalid('Income and expense cannot have transfer accounts')
+        }
+        return tx
+      case 'transfer':
+        if ('accountId' in tx || 'categoryId' in tx) {
+          invalid('Transfers cannot have an account or category field')
+        }
+        if (!tx.fromAccountId || !tx.toAccountId) {
+          invalid('Transfers need both accounts')
+        }
+        if (tx.fromAccountId === tx.toAccountId) {
+          invalid('Transfer accounts must be different')
+        }
+        return tx
+      default:
+        return invalid('Unknown transaction type')
+    }
   },
 
   /** Cannot change `id`, `type` or `createdAt`; recreate to change the type. */

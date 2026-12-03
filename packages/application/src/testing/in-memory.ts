@@ -33,13 +33,19 @@ function accounts(): AccountRepository {
   }
 }
 
+// Same policy as SQLite's lower() used by the unique index: ASCII letters only.
+// Non-ASCII letters are compared exactly, so 'Café' and 'CAFÉ' differ.
+function foldAscii(value: string): string {
+  return value.replace(/[A-Z]/g, (letter) => letter.toLowerCase())
+}
+
 function categories(): CategoryRepository {
   const rows = new Map<CategoryId, Category>()
   return {
     findById: async (id) => rows.get(id),
     findByName: async (type: CategoryType, name: string) =>
       [...rows.values()].find(
-        (c) => c.type === type && c.name.toLowerCase() === name.toLowerCase(),
+        (c) => c.type === type && foldAscii(c.name) === foldAscii(name),
       ),
     list: async (filter: CategoryFilter = {}) =>
       [...rows.values()].filter(

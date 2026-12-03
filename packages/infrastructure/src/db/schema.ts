@@ -6,11 +6,18 @@ import {
   sqliteTable,
   text,
   uniqueIndex,
+  type SQLiteColumn,
 } from 'drizzle-orm/sqlite-core'
 
 // Money is integer paise. Timestamps are UTC strings with fixed millisecond
 // precision (see ./timestamps), so text order equals time order.
 // Deletes are never cascaded: archiving and soft deletion are the mechanisms.
+
+// Matches toDbInstant exactly, e.g. 2026-01-10T10:00:00.000Z. GLOB patterns are
+// fixed-width here, so this also fixes the length.
+function instantFormat(column: SQLiteColumn) {
+  return sql`${column} GLOB '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]T[0-9][0-9]:[0-9][0-9]:[0-9][0-9].[0-9][0-9][0-9]Z'`
+}
 
 export const accounts = sqliteTable(
   'accounts',
@@ -76,6 +83,13 @@ export const transactions = sqliteTable(
         sql`${t.type} IN ('income', 'expense', 'transfer')`,
       ),
       check('transactions_amount_positive', sql`${t.amount} > 0`),
+      check('transactions_occurred_format', instantFormat(t.occurredAt)),
+      check('transactions_created_format', instantFormat(t.createdAt)),
+      check('transactions_updated_format', instantFormat(t.updatedAt)),
+      check(
+        'transactions_deleted_format',
+        sql`${t.deletedAt} IS NULL OR ${instantFormat(t.deletedAt)}`,
+      ),
       check(
         'transactions_shape',
         sql`(

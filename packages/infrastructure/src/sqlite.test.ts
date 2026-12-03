@@ -1,5 +1,5 @@
 import { afterAll, describe, expect, test } from 'bun:test'
-import { mkdtempSync, rmSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
@@ -51,6 +51,23 @@ afterAll(() => {
 
 const at = (iso: string) => Temporal.Instant.from(iso)
 const plain = (value: unknown): unknown => JSON.parse(JSON.stringify(value))
+
+function writeMigrations(
+  name: string,
+  steps: ReadonlyArray<readonly [folder: string, sql: string]>,
+): string {
+  const root = join(dir, name)
+  for (const [folder, sql] of steps) {
+    mkdirSync(join(root, folder), { recursive: true })
+    writeFileSync(join(root, folder, 'migration.sql'), sql)
+  }
+  return root
+}
+
+const tableExists = (handle: DatabaseHandle, name: string) =>
+  handle.sqlite
+    .query("SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?")
+    .all(name).length > 0
 
 // ---- the shared behavioral specification --------------------------------
 
@@ -291,7 +308,7 @@ describe('migrations', () => {
     runMigrations(handle.db)
     runMigrations(handle.db)
     expect(applied()).toEqual(before)
-    expect(before).toEqual({ n: 1 })
+    expect(before).toEqual({ n: 2 })
   })
 
   test('create the tables and partial indexes', () => {
@@ -505,5 +522,63 @@ describe('row mapping', () => {
       { ...row, amount: 0 },
     ]
     for (const r of bad) expect(() => toTransaction(r)).toThrow()
+  })
+})
+
+describe('migration failures', () => {
+  test('a failing migration rolls back, is not recorded, and applies on retry', () => {
+    const folder = writeMigrations('retry', [
+      ['20260101000000_probe', 'CREATE TABLE probe (id TEXT PRIMARY KEY);'],
+      [
+        '20260102000000_broken',
+        'CREATE TABLE half (id TEXT);\n--> statement-breakpoint\nINSERT INTO missing_table VALUES (1);',
+      ],
+    ])
+    const handle = openDatabase(freshPath())
+    handles.push(handle)
+
+    expect(() => runMigrations(handle.db, folder)).toThrow()
+    expect(tableExists(handle, 'half')).toBe(false)
+
+    // Fix the broken step and retry: it runs, so it was never recorded.
+    writeFileSync(
+      join(folder, '20260102000000_broken', 'migration.sql'),
+      'CREATE TABLE half (id TEXT);',
+    )
+    runMigrations(handle.db, folder)
+    expect(tableExists(handle, 'half')).toBe(true)
+  })
+
+  test('opening a database or building repositories never migrates it', () => {
+    const handle = openDatabase(freshPath())
+    handles.push(handle)
+    createSqliteRepositories(handle.db)
+    expect(tableExists(handle, 'accounts')).toBe(false)
+    expect(tableExists(handle, '__drizzle_migrations')).toBe(false)
+  })
+})
+
+describe('timestamp format constraints', () => {
+  test('only the fixed-width UTC millisecond format is accepted', () => {
+    const handle = openMigrated()
+    handle.sqlite.run(
+      "INSERT INTO accounts (id, name, opening_balance) VALUES ('cash', 'Cash', 0)",
+    )
+    const insert = (occurredAt: string, deletedAt: string | null = null) =>
+      handle.sqlite.run(
+        `INSERT INTO transactions (id, type, amount, occurred_at, created_at, updated_at, deleted_at, account_id)
+         VALUES (?, 'expense', 100, ?, '2026-01-10T10:00:00.000Z', '2026-01-10T10:00:00.000Z', ?, 'cash')`,
+        [crypto.randomUUID(), occurredAt, deletedAt],
+      )
+
+    expect(() => insert('2026-01-10T10:00:00.000Z')).not.toThrow()
+    expect(() =>
+      insert('2026-01-10T10:00:00.000Z', '2026-01-11T10:00:00.000Z'),
+    ).not.toThrow()
+    expect(() => insert('2026-01-10T10:00:00Z')).toThrow()
+    expect(() => insert('2026-01-10 10:00:00.000Z')).toThrow()
+    expect(() => insert('2026-01-10T10:00:00.000+05:30')).toThrow()
+    expect(() => insert('2026-01-10T10:00:00.0000Z')).toThrow()
+    expect(() => insert('2026-01-10T10:00:00.000Z', '')).toThrow()
   })
 })
