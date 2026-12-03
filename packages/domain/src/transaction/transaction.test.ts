@@ -1,6 +1,7 @@
 import { expect, test } from 'bun:test'
 
 import { AccountId } from '../account/account'
+import { CategoryId } from '../category/category'
 import { DomainError } from '../errors'
 import { Money } from '../money/money'
 import { Transaction, TransactionId } from './transaction'
@@ -286,4 +287,51 @@ test('same-account transfers are rejected regardless of amount size', () => {
       ),
     ),
   ).toBe('INVALID_TRANSACTION')
+})
+
+const salary = CategoryId.of('salary')
+const food = CategoryId.of('food')
+
+test('income and expense keep their categoryId; it is optional', () => {
+  const withCategory = Transaction.create(
+    {
+      type: 'income',
+      id: TransactionId.of('c1'),
+      accountId: cash,
+      categoryId: salary,
+      amount: Money.create(100),
+      occurredAt,
+    },
+    now,
+  )
+  expect(withCategory.type === 'income' && withCategory.categoryId).toBe(salary)
+  const plain = expense()
+  expect(plain.type === 'expense' ? plain.categoryId : 'wrong').toBeUndefined()
+})
+
+test('update sets, changes and clears the category; omitting keeps it', () => {
+  const tx = expense()
+  const set = Transaction.update(tx, { categoryId: food }, later)
+  expect(set.type === 'expense' && set.categoryId).toBe(food)
+
+  const kept = Transaction.update(set, { description: 'dinner' }, later)
+  expect(kept.type === 'expense' && kept.categoryId).toBe(food)
+
+  const cleared = Transaction.update(kept, { categoryId: undefined }, later)
+  expect(cleared.type === 'expense' && cleared.categoryId).toBeUndefined()
+})
+
+test('transfers cannot be given a category', () => {
+  expect(
+    code(() => Transaction.update(transfer(), { categoryId: food }, later)),
+  ).toBe('INVALID_TRANSACTION')
+  expect('categoryId' in transfer()).toBe(false)
+})
+
+test('changing the category does not change the balance effect', () => {
+  const tx = expense()
+  const categorized = Transaction.update(tx, { categoryId: food }, later)
+  expect(Transaction.effectOn(categorized, cash).amount).toBe(
+    Transaction.effectOn(tx, cash).amount,
+  )
 })

@@ -1,4 +1,5 @@
 import type { AccountId } from '../account/account'
+import type { CategoryId } from '../category/category'
 import { DomainError } from '../errors'
 import { Money } from '../money/money'
 
@@ -34,8 +35,10 @@ type Base = Readonly<{
   deletedAt?: Temporal.Instant
 }>
 
-export type Income = Base & Readonly<{ type: 'income'; accountId: AccountId }>
-export type Expense = Base & Readonly<{ type: 'expense'; accountId: AccountId }>
+export type Income = Base &
+  Readonly<{ type: 'income'; accountId: AccountId; categoryId?: CategoryId }>
+export type Expense = Base &
+  Readonly<{ type: 'expense'; accountId: AccountId; categoryId?: CategoryId }>
 export type Transfer = Base &
   Readonly<{
     type: 'transfer'
@@ -54,7 +57,11 @@ type Common = Readonly<{
 
 export type NewTransaction = Common &
   (
-    | Readonly<{ type: 'income' | 'expense'; accountId: AccountId }>
+    | Readonly<{
+        type: 'income' | 'expense'
+        accountId: AccountId
+        categoryId?: CategoryId
+      }>
     | Readonly<{
         type: 'transfer'
         fromAccountId: AccountId
@@ -66,6 +73,8 @@ export type TransactionChanges = Readonly<{
   amount?: Money
   description?: string
   occurredAt?: Temporal.Instant
+  /** Income/expense only. `undefined` clears it; omit the key to keep it. */
+  categoryId?: CategoryId | undefined
 }>
 
 function assertPositive(amount: Money): void {
@@ -103,7 +112,12 @@ export const Transaction = {
       }
     }
 
-    return { ...base, type: input.type, accountId: input.accountId }
+    return {
+      ...base,
+      type: input.type,
+      accountId: input.accountId,
+      categoryId: input.categoryId,
+    }
   },
 
   /** Cannot change `id`, `type` or `createdAt`; recreate to change the type. */
@@ -113,10 +127,17 @@ export const Transaction = {
     now: Temporal.Instant,
   ): Transaction {
     if (tx.deletedAt) invalid('Cannot update a deleted transaction')
+    if ('categoryId' in changes && tx.type === 'transfer') {
+      invalid('Transfers cannot have a category')
+    }
 
     const amount = changes.amount ?? tx.amount
     const occurredAt = changes.occurredAt ?? tx.occurredAt
     assertPositive(amount)
+
+    // Key omitted keeps the category; `undefined` clears it.
+    const categoryChange =
+      'categoryId' in changes ? { categoryId: changes.categoryId } : {}
 
     return {
       ...tx,
@@ -127,6 +148,7 @@ export const Transaction = {
           ? normalize(changes.description)
           : tx.description,
       updatedAt: now,
+      ...categoryChange,
     }
   },
 
