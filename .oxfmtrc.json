@@ -9,5 +9,12 @@
   "sortTailwindcss": {
     "stylesheet": "./apps/web/src/styles.css"
   },
-  "ignorePatterns": ["bun.lock", "**/routeTree.gen.ts"]
+  "ignorePatterns": [
+    "bun.lock",
+    "**/routeTree.gen.ts",
+    "**/.agents/**",
+    "**/.claude/**",
+    "**/.mcp.json",
+    "**/skills-lock.json"
+  ]
 }
