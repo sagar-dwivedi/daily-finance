@@ -1,0 +1,43 @@
+packages/application/src/testing/in-memory.ts
+  s_2d73e153b7daed::t_dab1ca9e105e86 36-41,48
+packages/infrastructure/drizzle/20261203193454_transaction_timestamp_checks/snapshot.json
+  s_2d73e153b7daed::t_1920f5d220e4cd 1-450
+packages/domain/src/transaction/transaction.test.ts
+  s_2d73e153b7daed::t_d6762f9f894ddd 359-365
+  s_2d73e153b7daed::t_07d9b4794f90c8 350-358,366-386
+packages/infrastructure/src/sqlite.test.ts
+  s_2d73e153b7daed::t_cba5bd95318204 67-71
+  s_2d73e153b7daed::t_e42021c42c7c9a 55-66
+  s_2d73e153b7daed::t_c8e8a93aa0517e 2,311,527-584
+packages/domain/src/transaction/transaction.ts
+  s_2d73e153b7daed::t_5deb2ca9b8bf5a 163
+  s_2d73e153b7daed::t_7450c3bd93ed00 128-139,141,143-162,164
+packages/infrastructure/drizzle/20261203193454_transaction_timestamp_checks/migration.sql
+  s_2d73e153b7daed::t_1920f5d220e4cd 1-48
+packages/application/src/testing/contracts.ts
+  s_2d73e153b7daed::t_214bce764ac007 135-144
+packages/infrastructure/src/db/schema.ts
+  s_2d73e153b7daed::t_192b6b656f333e 86-92
+  s_2d73e153b7daed::t_0fca7bb5495693 18
+  s_2d73e153b7daed::t_7476da2324f142 16-17,19-20
+  s_2d73e153b7daed::t_39846030201736 9
+  s_2d73e153b7daed::t_2e29065bb53b0b 21
+packages/infrastructure/src/db/migrate.ts
+  s_2d73e153b7daed::t_50edd18ff448c3 7,9-15
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "9458e6540f422f5201acec243f9c846e4bf9251d",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
