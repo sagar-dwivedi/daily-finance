@@ -1,0 +1,46 @@
+apps/web/src/lib/format.ts
+  s_2d73e153b7daed::t_fcf0b6136fe94d 4-7
+apps/web/src/routes/__root.tsx
+  s_2d73e153b7daed::t_b61c0a4338ad65 57
+apps/web/src/router.tsx
+  s_2d73e153b7daed::t_4bdaea5ec935c6 13-14
+apps/web/src/components/layout/BottomNav.tsx
+  s_2d73e153b7daed::t_4bdaea5ec935c6 118,136,143
+  s_2d73e153b7daed::t_9414883e41712c 137-138,182-189
+  s_2d73e153b7daed::t_9a8d3eae137e11 89,144
+apps/web/src/styles.css
+  s_2d73e153b7daed::t_9414883e41712c 145-162
+  s_2d73e153b7daed::t_9a8d3eae137e11 163-171
+apps/web/src/lib/day.ts
+  s_2d73e153b7daed::t_9414883e41712c 1-7
+apps/web/src/components/form/AmountInput.tsx
+  s_2d73e153b7daed::t_9414883e41712c 20
+apps/web/src/components/layout/RouteError.tsx
+  s_2d73e153b7daed::t_ba97fe270ea2e5 9
+  s_2d73e153b7daed::t_4bdaea5ec935c6 5-7
+apps/web/src/features/transactions/FilterControls.tsx
+  s_2d73e153b7daed::t_fcf0b6136fe94d 20-21,40,49
+  s_2d73e153b7daed::t_9414883e41712c 58,81
+apps/web/src/lib/day.test.ts
+  s_2d73e153b7daed::t_9414883e41712c 1-14
+apps/web/src/features/transactions/TransactionForm.tsx
+  s_2d73e153b7daed::t_f33218d59c4eeb 337
+  s_2d73e153b7daed::t_9414883e41712c 33,37,94-102,174-178,189,239-257,316,319-321,339-343,349,360,393,429
+  s_2d73e153b7daed::t_fcf0b6136fe94d 38,232
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "4e3db90277950a3351ebce42e887e53ad30c8012",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
