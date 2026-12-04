@@ -1,0 +1,27 @@
+apps/web/src/features/transactions/types.ts
+  s_2d73e153b7daed::t_91b58778320aa2 24-26
+apps/web/src/routes/transactions/index.tsx
+  s_2d73e153b7daed::t_91b58778320aa2 6,40
+apps/web/src/features/transactions/server.ts
+  s_2d73e153b7daed::t_91b58778320aa2 36,86,99,121-129
+apps/web/src/features/dashboard/server.ts
+  s_2d73e153b7daed::t_91b58778320aa2 4,60-61,70-72,74-79,88,97
+apps/web/src/lib/dates.test.ts
+  s_2d73e153b7daed::t_a5acc4e0877808 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "e522fa222129758e22a62b12fdc534d50e522a0f",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
