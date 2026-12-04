@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test'
 
-import { showQrCode } from './qrcode'
+import { bestUrl, showQrCode } from './qrcode'
 
 /** Runs the plugin against a fake server and returns what it logged. */
 function logged(network: string[]): string {
@@ -24,4 +24,21 @@ test('prints the network address and a QR code under it', () => {
 
 test('prints nothing extra when the server is not on the network', () => {
   expect(logged([])).toBe('')
+})
+
+test('prefers the home Wi-Fi address over Docker or VPN ones', () => {
+  expect(
+    bestUrl([
+      'http://172.17.0.1:4173/',
+      'http://100.64.0.2:4173/',
+      'http://192.168.0.5:4173/',
+    ]),
+  ).toBe('http://192.168.0.5:4173/')
+  expect(bestUrl([])).toBeUndefined()
+})
+
+test('says how to make the address work offline', () => {
+  expect(logged(['http://192.168.0.5:4173/'])).toContain(
+    'Insecure origins treated as secure',
+  )
 })
