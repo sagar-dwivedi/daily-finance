@@ -4,9 +4,14 @@ import { tanstackStart } from '@tanstack/react-start/plugin/vite'
 import viteReact from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 
+import { qrcode } from './plugins/qrcode.ts'
+
 const config = defineConfig({
   resolve: { tsconfigPaths: true },
-  plugins: [devtools(), tailwindcss(), tanstackStart(), viteReact()],
+  // `vite preview` is for trying the production build on a phone: listen on the
+  // network and print a QR code for the Network address.
+  preview: { host: true },
+  plugins: [devtools(), tailwindcss(), tanstackStart(), viteReact(), qrcode()],
   environments: {
     client: {
       build: {

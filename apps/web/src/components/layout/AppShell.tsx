@@ -14,7 +14,9 @@ import {
   ToastRegion,
   ToastTitle,
 } from '@ui-sdk/react/toast'
-import type { ReactNode } from 'react'
+import { type ReactNode, useEffect } from 'react'
+
+import { syncThemeColor } from '#/lib/color-scheme'
 
 import { BottomNav } from './BottomNav'
 import { CommandPalette } from './CommandPalette'
@@ -26,6 +28,7 @@ const NAV_LINK =
   'rounded-md px-3 py-1.5 text-sm font-medium text-subtle transition-colors hover:text-ink data-[status=active]:bg-muted data-[status=active]:text-ink'
 
 export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
+  useEffect(() => syncThemeColor(), [])
   // The button would point at the page you are already on.
   const onNewTransaction = useRouterState({
     select: (state) => state.location.pathname === '/transactions/new',

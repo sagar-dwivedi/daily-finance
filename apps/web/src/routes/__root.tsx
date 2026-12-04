@@ -11,7 +11,7 @@ import { Preferences } from '@ui-sdk/react/preferences'
 import type { ReactNode } from 'react'
 
 import { AppShell } from '#/components/layout/AppShell'
-import { colorScheme } from '#/lib/color-scheme'
+import { colorScheme, THEME_COLORS } from '#/lib/color-scheme'
 
 import appCss from '../styles.css?url'
 
@@ -24,6 +24,15 @@ export const Route = createRootRoute({
         content: 'width=device-width, initial-scale=1, viewport-fit=cover',
       },
       { title: 'Daily Finance' },
+      // Tints the phone's status bar and address bar (the dark tag is in the
+      // document head below: the router keeps one meta tag per name), and
+      // stops a white flash before the styles load in dark mode.
+      { name: 'color-scheme', content: 'light dark' },
+      {
+        name: 'theme-color',
+        content: THEME_COLORS.light,
+        media: '(prefers-color-scheme: light)',
+      },
       // Private finance data: keep search engines from indexing any page.
       { name: 'robots', content: 'noindex, nofollow' },
     ],
@@ -48,6 +57,11 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
     <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <meta
+          name="theme-color"
+          content={THEME_COLORS.dark}
+          media="(prefers-color-scheme: dark)"
+        />
       </head>
       <body>
         <Preferences preferences={[colorScheme]}>{children}</Preferences>
