@@ -1,4 +1,4 @@
-import { useNavigate, useRouter } from '@tanstack/react-router'
+import { Link, useNavigate, useRouter } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import {
   AlertDialog,
@@ -18,11 +18,6 @@ import {
 } from '@ui-sdk/react/field'
 import { Input } from '@ui-sdk/react/input'
 import {
-  NumberInput,
-  NumberInputControl,
-  NumberInputGroup,
-} from '@ui-sdk/react/number-input'
-import {
   SegmentedControl,
   SegmentedControlIndicator,
   SegmentedControlItem,
@@ -37,6 +32,7 @@ import {
 import { toast } from '@ui-sdk/react/toast'
 import { type SyntheticEvent, useState } from 'react'
 
+import { AmountInput } from '#/components/form/AmountInput'
 import { PageHeader } from '#/components/layout/PageHeader'
 import { parseRupees } from '#/lib/money'
 
@@ -140,148 +136,162 @@ export function TransactionForm(props: Props) {
 
   return (
     <form onSubmit={save} className="mx-auto max-w-xl space-y-6">
+      <Link
+        to="/transactions"
+        className="inline-block text-sm text-subtle transition-colors hover:text-ink"
+      >
+        ← Transactions
+      </Link>
       <PageHeader
         title={props.mode === 'create' ? 'New transaction' : 'Edit transaction'}
       />
 
-      {locked ? (
-        <output className="block rounded-lg bg-muted p-3 text-subtle">
-          This transaction was deleted and can't be changed.
-        </output>
-      ) : null}
+      <div className="space-y-6 panel p-6">
+        {locked ? (
+          <output className="block rounded-lg bg-muted p-3 text-subtle">
+            This transaction was deleted and can't be changed.
+          </output>
+        ) : null}
 
-      <Field name="kind">
-        <FieldLabel>Type</FieldLabel>
-        <SegmentedControl
-          aria-label="Type"
-          value={draft.kind}
-          disabled={props.mode === 'edit' || locked}
-          onValueChange={(value) => {
-            if (value !== null && isKind(value))
-              set({ kind: value, categoryId: '' })
-          }}
-        >
-          <SegmentedControlIndicator />
-          <SegmentedControlItem value="expense">Expense</SegmentedControlItem>
-          <SegmentedControlItem value="income">Income</SegmentedControlItem>
-          <SegmentedControlItem value="transfer">Transfer</SegmentedControlItem>
-        </SegmentedControl>
-      </Field>
+        <Field name="kind">
+          <FieldLabel>Type</FieldLabel>
+          <SegmentedControl
+            aria-label="Type"
+            value={draft.kind}
+            disabled={props.mode === 'edit' || locked}
+            onValueChange={(value) => {
+              if (value !== null && isKind(value))
+                set({ kind: value, categoryId: '' })
+            }}
+          >
+            <SegmentedControlIndicator />
+            <SegmentedControlItem value="expense">Expense</SegmentedControlItem>
+            <SegmentedControlItem value="income">Income</SegmentedControlItem>
+            <SegmentedControlItem value="transfer">
+              Transfer
+            </SegmentedControlItem>
+          </SegmentedControl>
+        </Field>
 
-      <Field name="amount">
-        <FieldLabel>Amount (₹)</FieldLabel>
-        <NumberInput
-          value={draft.amount === '' ? null : Number(draft.amount)}
-          onValueChange={(value) =>
-            set({ amount: value === null ? '' : value.toFixed(2) })
-          }
-          min={0}
-          step={0.01}
-          disabled={locked}
-        >
-          <NumberInputGroup>
-            <NumberInputControl />
-          </NumberInputGroup>
-        </NumberInput>
-        <FieldError />
-      </Field>
-
-      <Field name="date">
-        <FieldLabel>Date</FieldLabel>
-        <DateInput
-          value={draft.date || null}
-          onValueChange={(value) => set({ date: value ?? '' })}
-          disabled={locked}
-          required
-        />
-        <FieldError />
-      </Field>
-
-      {draft.kind === 'transfer' ? (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <AccountField
-            label="From"
-            name="fromAccount"
-            value={draft.fromAccountId}
-            accounts={options.accounts}
+        <Field name="amount">
+          <FieldLabel>Amount (₹)</FieldLabel>
+          <AmountInput
+            value={draft.amount === '' ? null : Number(draft.amount)}
+            onValueChange={(value) =>
+              set({ amount: value === null ? '' : value.toFixed(2) })
+            }
+            min={0}
             disabled={locked}
-            onChange={(fromAccountId) => set({ fromAccountId })}
           />
-          <AccountField
-            label="To"
-            name="toAccount"
-            value={draft.toAccountId}
-            accounts={options.accounts}
-            disabled={locked}
-            onChange={(toAccountId) => set({ toAccountId })}
-          />
-        </div>
-      ) : (
-        <div className="grid gap-4 sm:grid-cols-2">
-          <AccountField
-            label="Account"
-            name="account"
-            value={draft.accountId}
-            accounts={options.accounts}
-            disabled={locked}
-            onChange={(accountId) => set({ accountId })}
-          />
-          <CategoryField
-            categories={categories}
-            value={draft.categoryId}
-            disabled={locked}
-            onChange={(categoryId) => set({ categoryId })}
-          />
-        </div>
-      )}
+          <FieldError />
+        </Field>
 
-      <Field name="description">
-        <FieldLabel>Description</FieldLabel>
-        <Input
-          value={draft.description}
-          onValueChange={(description) => set({ description })}
-          disabled={locked}
-          maxLength={500}
-        />
-        <FieldDescription>Optional.</FieldDescription>
-      </Field>
+        <Field name="date">
+          <FieldLabel>Date</FieldLabel>
+          <DateInput
+            value={draft.date || null}
+            onValueChange={(value) => set({ date: value ?? '' })}
+            disabled={locked}
+            required
+          />
+          <FieldError />
+        </Field>
 
-      {error ? (
-        <p role="alert" className="rounded-lg bg-danger-soft p-3 text-danger">
-          {error}
-        </p>
-      ) : null}
-
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-        {props.mode === 'edit' && !locked ? (
-          <AlertDialog>
-            <AlertDialogTrigger>Delete</AlertDialogTrigger>
-            <AlertDialogContent>
-              <AlertDialogTitle>Delete this transaction?</AlertDialogTitle>
-              <AlertDialogDescription>
-                It stops counting toward balances. You can't undo this here.
-              </AlertDialogDescription>
-              <AlertDialogClose>Keep it</AlertDialogClose>
-              <AlertDialogClose
-                data-variant="destructive"
-                value="confirm"
-                onClick={() => void destroy()}
-              >
-                Delete
-              </AlertDialogClose>
-            </AlertDialogContent>
-          </AlertDialog>
+        {draft.kind === 'transfer' ? (
+          <div className="grid gap-4 sm:grid-cols-2">
+            <AccountField
+              label="From"
+              name="fromAccount"
+              value={draft.fromAccountId}
+              accounts={options.accounts}
+              disabled={locked}
+              onChange={(fromAccountId) => set({ fromAccountId })}
+            />
+            <AccountField
+              label="To"
+              name="toAccount"
+              value={draft.toAccountId}
+              accounts={options.accounts}
+              disabled={locked}
+              onChange={(toAccountId) => set({ toAccountId })}
+            />
+          </div>
         ) : (
-          <span />
+          <div className="grid gap-4 sm:grid-cols-2">
+            <AccountField
+              label="Account"
+              name="account"
+              value={draft.accountId}
+              accounts={options.accounts}
+              disabled={locked}
+              onChange={(accountId) => set({ accountId })}
+            />
+            <CategoryField
+              categories={categories}
+              value={draft.categoryId}
+              disabled={locked}
+              onChange={(categoryId) => set({ categoryId })}
+            />
+          </div>
         )}
 
-        <Button type="submit" data-variant="solid" disabled={saving || locked}>
-          {saving
-            ? 'Saving…'
-            : props.mode === 'create'
-              ? 'Record'
-              : 'Save changes'}
-        </Button>
+        <Field name="description">
+          <FieldLabel>Description</FieldLabel>
+          <Input
+            value={draft.description}
+            onValueChange={(description) => set({ description })}
+            disabled={locked}
+            maxLength={500}
+          />
+          <FieldDescription>Optional.</FieldDescription>
+        </Field>
+
+        {error ? (
+          <p role="alert" className="rounded-lg bg-danger-soft p-3 text-danger">
+            {error}
+          </p>
+        ) : null}
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+          {props.mode === 'edit' && !locked ? (
+            <AlertDialog>
+              <AlertDialogTrigger>Delete</AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogTitle>Delete this transaction?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  It stops counting toward balances. You can't undo this here.
+                </AlertDialogDescription>
+                <AlertDialogClose>Keep it</AlertDialogClose>
+                <AlertDialogClose
+                  data-variant="destructive"
+                  value="confirm"
+                  onClick={() => void destroy()}
+                >
+                  Delete
+                </AlertDialogClose>
+              </AlertDialogContent>
+            </AlertDialog>
+          ) : (
+            <span />
+          )}
+
+          <div className="ml-auto flex items-center gap-2">
+            <Button onClick={() => void navigate({ to: '/transactions' })}>
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              data-variant="solid"
+              disabled={saving || locked}
+            >
+              {saving
+                ? 'Saving…'
+                : props.mode === 'create'
+                  ? 'Record'
+                  : 'Save changes'}
+            </Button>
+          </div>
+        </div>
       </div>
     </form>
   )

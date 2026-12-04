@@ -22,7 +22,8 @@ import { Tabs, TabsList, TabsTab } from '@ui-sdk/react/tabs'
 import { useState } from 'react'
 
 import { PageHeader } from '#/components/layout/PageHeader'
-import { formatPaise } from '#/lib/format'
+import { EmptyState } from '#/components/ui/EmptyState'
+import { TransactionLine } from '#/components/ui/TransactionLine'
 
 import type {
   FormOptions,
@@ -93,7 +94,7 @@ export function TransactionsView({
         </TabsList>
       </Tabs>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 panel p-4 sm:grid-cols-2 lg:grid-cols-4">
         <Field name="from">
           <FieldLabel>From</FieldLabel>
           <DateInput
@@ -155,7 +156,7 @@ export function TransactionsView({
       </div>
 
       {active ? (
-        <div>
+        <div className="flex justify-end">
           <Button onClick={() => void navigate({ search: {} })}>
             Clear filters
           </Button>
@@ -163,45 +164,37 @@ export function TransactionsView({
       ) : null}
 
       {rows.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-line p-8 text-center text-subtle">
-          No transactions match these filters.
-        </p>
+        <EmptyState>No transactions match these filters.</EmptyState>
       ) : (
-        <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
-          {visible.map((row) => (
-            <li key={row.id}>
-              <Link
-                to="/transactions/$id"
-                params={{ id: row.id }}
-                className="flex items-center justify-between gap-4 px-5 py-4 hover:bg-muted"
-              >
-                <div>
-                  <p className="font-medium">{row.title}</p>
-                  <p className="text-sm text-subtle">
-                    {row.date} · {row.accounts}
-                    {row.category ? ` · ${row.category}` : ''}
-                  </p>
-                </div>
-                <p
-                  className={`font-medium tabular-nums ${
-                    row.kind === 'income'
-                      ? 'text-income'
-                      : row.kind === 'expense'
-                        ? 'text-expense'
-                        : 'text-ink'
-                  }`}
-                >
-                  {row.kind === 'expense'
-                    ? '−'
-                    : row.kind === 'income'
-                      ? '+'
-                      : ''}
-                  {formatPaise(row.amount)}
-                </p>
-              </Link>
-            </li>
+        <div className="space-y-4">
+          {groupByDate(visible).map((group) => (
+            <section key={group.date} className="overflow-hidden panel">
+              <h2 className="border-b border-line bg-muted/40 px-5 py-2 section-label">
+                {group.date}
+              </h2>
+              <ul className="divide-y divide-line">
+                {group.rows.map((row) => (
+                  <li key={row.id}>
+                    <Link
+                      to="/transactions/$id"
+                      params={{ id: row.id }}
+                      className="block transition-colors hover:bg-muted/60"
+                    >
+                      <TransactionLine
+                        title={row.title}
+                        meta={row.accounts}
+                        account={row.accounts}
+                        tag={row.category}
+                        kind={row.kind}
+                        amount={row.amount}
+                      />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
           ))}
-        </ul>
+        </div>
       )}
 
       {pageCount > 1 ? (
@@ -243,4 +236,15 @@ export function TransactionsView({
 /** Maps a Select or Tab value back to a transaction type; "all" and unknown values mean no filter. */
 function asKind(value: string | null): TxKind | undefined {
   return KINDS.find((kind) => kind === value)
+}
+
+/** Splits rows (already newest first) into runs that share a date. */
+function groupByDate(rows: TransactionRow[]) {
+  const groups: { date: string; rows: TransactionRow[] }[] = []
+  for (const row of rows) {
+    const last = groups.at(-1)
+    if (last?.date === row.date) last.rows.push(row)
+    else groups.push({ date: row.date, rows: [row] })
+  }
+  return groups
 }

@@ -17,16 +17,13 @@ import {
   FieldLabel,
 } from '@ui-sdk/react/field'
 import { Input } from '@ui-sdk/react/input'
-import {
-  NumberInput,
-  NumberInputControl,
-  NumberInputGroup,
-} from '@ui-sdk/react/number-input'
-import { Separator } from '@ui-sdk/react/separator'
 import { toast } from '@ui-sdk/react/toast'
 import { type SyntheticEvent, useState } from 'react'
 
+import { AmountInput } from '#/components/form/AmountInput'
 import { PageHeader } from '#/components/layout/PageHeader'
+import { Avatar } from '#/components/ui/Avatar'
+import { EmptyState } from '#/components/ui/EmptyState'
 import { formatPaise } from '#/lib/format'
 import { parseSignedRupees } from '#/lib/money'
 
@@ -43,7 +40,7 @@ export function AccountsView({
   const active = accounts.filter((a) => !a.archived)
   const archived = accounts.filter((a) => a.archived)
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <PageHeader
         title="Accounts"
         description="Where your money sits. Archived accounts keep their history."
@@ -51,24 +48,21 @@ export function AccountsView({
       />
 
       <section className="space-y-3">
-        <h2 className="text-sm font-medium text-subtle">Active</h2>
+        <h2 className="section-label">Active</h2>
         {active.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-line p-8 text-center text-subtle">
+          <EmptyState>
             No active accounts yet. Create one to start recording money.
-          </p>
+          </EmptyState>
         ) : (
           <AccountList accounts={active} />
         )}
       </section>
 
       {archived.length > 0 ? (
-        <>
-          <Separator />
-          <section className="space-y-3">
-            <h2 className="text-sm font-medium text-subtle">Archived</h2>
-            <AccountList accounts={archived} />
-          </section>
-        </>
+        <section className="space-y-3">
+          <h2 className="section-label">Archived</h2>
+          <AccountList accounts={archived} />
+        </section>
       ) : null}
     </div>
   )
@@ -76,7 +70,7 @@ export function AccountsView({
 
 function AccountList({ accounts }: Readonly<{ accounts: AccountRow[] }>) {
   return (
-    <ul className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-surface">
+    <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {accounts.map((account) => (
         <AccountItem key={account.id} account={account} />
       ))}
@@ -107,28 +101,31 @@ function AccountItem({ account }: Readonly<{ account: AccountRow }>) {
   }
 
   return (
-    <li className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
-      <div>
-        <p className="font-medium">
-          {account.name}
-          {account.archived ? (
-            <span className="ml-2 text-xs font-normal text-subtle">
-              archived
-            </span>
-          ) : null}
-        </p>
-        <p
-          className={`text-sm tabular-nums ${
-            account.balance < 0 ? 'text-expense' : 'text-subtle'
-          }`}
-        >
-          {formatPaise(account.balance)}
-        </p>
-        {error ? (
-          <p role="alert" className="mt-1 text-sm text-danger">
-            {error}
+    <li className="flex flex-wrap items-center justify-between gap-4 panel p-5">
+      <div className="flex items-center gap-3">
+        <Avatar name={account.name} />
+        <div>
+          <p className="text-sm font-medium">
+            {account.name}
+            {account.archived ? (
+              <span className="ml-2 text-xs font-normal text-subtle">
+                archived
+              </span>
+            ) : null}
           </p>
-        ) : null}
+          <p
+            className={`text-sm tabular-nums ${
+              account.balance < 0 ? 'text-expense' : 'text-subtle'
+            }`}
+          >
+            {formatPaise(account.balance)}
+          </p>
+          {error ? (
+            <p role="alert" className="mt-1 text-sm text-danger">
+              {error}
+            </p>
+          ) : null}
+        </div>
       </div>
       <Button onClick={toggle}>
         {account.archived ? 'Unarchive' : 'Archive'}
@@ -146,16 +143,13 @@ function NewAccountDialog() {
       </DialogTrigger>
       <DialogBackdrop />
       <DialogContent>
-        <div data-slot="stack">
+        <div className="flex flex-col gap-1">
           <DialogTitle>New account</DialogTitle>
           <DialogDescription>
             Add a place your money sits, such as a bank, wallet or card.
           </DialogDescription>
         </div>
         <AccountForm onCreated={() => setOpen(false)} />
-        <div data-slot="row">
-          <DialogClose>Cancel</DialogClose>
-        </div>
       </DialogContent>
     </Dialog>
   )
@@ -184,7 +178,7 @@ function AccountForm({ onCreated }: Readonly<{ onCreated: () => void }>) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-4">
+    <form onSubmit={submit} className="mt-5 flex flex-col gap-5">
       <Field name="name">
         <FieldLabel>Name</FieldLabel>
         <Input
@@ -198,15 +192,7 @@ function AccountForm({ onCreated }: Readonly<{ onCreated: () => void }>) {
       </Field>
       <Field name="openingBalance">
         <FieldLabel>Opening balance (₹)</FieldLabel>
-        <NumberInput
-          value={openingBalance}
-          onValueChange={setOpeningBalance}
-          step={0.01}
-        >
-          <NumberInputGroup>
-            <NumberInputControl />
-          </NumberInputGroup>
-        </NumberInput>
+        <AmountInput value={openingBalance} onValueChange={setOpeningBalance} />
         <FieldDescription>Use a minus sign for money you owe.</FieldDescription>
       </Field>
       {error ? (
@@ -214,9 +200,12 @@ function AccountForm({ onCreated }: Readonly<{ onCreated: () => void }>) {
           {error}
         </p>
       ) : null}
-      <Button type="submit" data-variant="solid">
-        Create account
-      </Button>
+      <div className="flex justify-end gap-2">
+        <DialogClose type="button">Cancel</DialogClose>
+        <Button type="submit" data-variant="solid">
+          Create account
+        </Button>
+      </div>
     </form>
   )
 }

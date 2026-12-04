@@ -1,7 +1,7 @@
 @import '@ui-sdk/core/layer.css';
 @import 'tailwindcss';
 @import '@ui-sdk/core/web.css' layer(components);
-@import '@fontsource-variable/source-sans-3';
+@import '@fontsource-variable/inter';
 @import './theme.css';
 
 * {
@@ -16,4 +16,14 @@ body,
 
 body {
   margin: 0;
+}
+
+/* ui-sdk draws focus as a 4px outline on every element. Text fields get a
+ * thin ring instead; the border colour change still marks the active field. */
+[data-slot='input']:focus-visible,
+[data-slot='textarea']:focus-visible,
+[data-slot='select-trigger']:focus-visible,
+[data-slot='number-input-control']:focus-visible {
+  outline: 1px solid var(--ui-ring-border);
+  outline-offset: 0;
 }

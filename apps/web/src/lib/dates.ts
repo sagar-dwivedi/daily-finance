@@ -41,3 +41,22 @@ export function instantToDateInput(instant: string): string {
 export function todayInput(): string {
   return Temporal.Now.plainDateISO(ZONE).toString()
 }
+
+/** The current month in IST: the instant it started, and a label like "December 2026". */
+export function monthStart(): { start: string; label: string } {
+  const first = Temporal.Now.plainDateISO(ZONE).with({ day: 1 })
+  return {
+    start: dayStart(first.toString()),
+    label: first.toLocaleString('en-IN', { month: 'long', year: 'numeric' }),
+  }
+}
+
+/** Whether an instant is at or after a boundary instant. */
+export function isOnOrAfter(instant: string, boundary: string): boolean {
+  return (
+    Temporal.Instant.compare(
+      Temporal.Instant.from(instant),
+      Temporal.Instant.from(boundary),
+    ) >= 0
+  )
+}

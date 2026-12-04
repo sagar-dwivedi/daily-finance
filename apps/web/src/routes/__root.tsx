@@ -1,6 +1,7 @@
 import { TanStackDevtools } from '@tanstack/react-devtools'
 import {
   HeadContent,
+  Link,
   Outlet,
   Scripts,
   createRootRoute,
@@ -68,12 +69,12 @@ function NotFound() {
       <p className="text-subtle">
         The page you were looking for doesn't exist or has moved.
       </p>
-      <a
-        href="/"
+      <Link
+        to="/"
         className="inline-block text-brand underline underline-offset-4"
       >
         Back to the overview
-      </a>
+      </Link>
     </div>
   )
 }

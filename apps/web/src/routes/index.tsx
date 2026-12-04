@@ -6,6 +6,7 @@ import { NO_STORE } from '#/lib/no-store'
 
 export const Route = createFileRoute('/')({
   loader: () => getDashboard(),
+  head: () => ({ meta: [{ title: 'Overview · Daily Finance' }] }),
   headers: () => ({ 'Cache-Control': NO_STORE }),
   component: Dashboard,
 })

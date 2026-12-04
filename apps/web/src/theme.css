@@ -1,42 +1,47 @@
 /*
- * App theme: warm paper neutrals, one muted ink-teal accent, and money colours
- * that read like ink. Sets ui-sdk's tokens and the app's own colours on :root
- * with light-dark(), so the light and dark schemes both work. Unlayered rules
- * here win over the ui-sdk layer, so this file must come after web.css.
+ * App theme: cool neutrals, a near-black primary, and green for income. Sets
+ * ui-sdk's tokens and the app's own colours on :root with light-dark(), so the
+ * light and dark schemes both work. Unlayered rules here win over the ui-sdk
+ * layer, so this file must come after web.css.
  */
 :root {
   color-scheme: light dark;
-  --ui-font-sans:
-    'Source Sans 3 Variable', ui-sans-serif, system-ui, sans-serif;
+  --ui-font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
 
   /* ui-sdk tokens */
-  --ui-background: light-dark(#ffffff, #201e1b);
-  --ui-foreground: light-dark(#24221e, #ece8e0);
-  --ui-muted: light-dark(#efebe3, #2a2823);
-  --ui-muted-foreground: light-dark(#6e6a62, #a39e94);
-  --ui-border: light-dark(#e4dfd6, #34312c);
-  --ui-input: light-dark(#cfc8bc, #4a463e);
-  --ui-primary: light-dark(#2e5e63, #7fb7b9);
-  --ui-primary-foreground: light-dark(#ffffff, #142a2b);
-  --ui-destructive: light-dark(#a8473a, #e0917f);
-  --ui-ring: light-dark(#2e5e63, #7fb7b9);
-  --ui-ring-border: light-dark(#2e5e63, #7fb7b9);
-  --ui-overlay: light-dark(rgb(36 34 30 / 0.35), rgb(0 0 0 / 0.6));
+  --ui-background: light-dark(#ffffff, #131315);
+  --ui-foreground: light-dark(#18181b, #fafafa);
+  --ui-muted: light-dark(#f4f4f5, #1d1d20);
+  --ui-muted-foreground: light-dark(#71717a, #a1a1aa);
+  --ui-border: light-dark(#e4e4e7, #27272a);
+  --ui-input: light-dark(#d4d4d8, #3f3f46);
+  --ui-primary: light-dark(#18181b, #fafafa);
+  --ui-primary-foreground: light-dark(#fafafa, #18181b);
+  --ui-destructive: light-dark(#dc2626, #f87171);
+  /* ui-sdk draws focus as a 4px outline in this colour; keep it a soft halo. */
+  --ui-ring: light-dark(rgb(24 24 27 / 0.12), rgb(250 250 250 / 0.16));
+  --ui-ring-border: light-dark(#52525b, #a1a1aa);
+  --ui-overlay: light-dark(rgb(24 24 27 / 0.4), rgb(0 0 0 / 0.65));
   --ui-shadow: light-dark(
-    0 1px 2px rgb(36 34 30 / 0.06),
+    0 1px 2px rgb(24 24 27 / 0.05),
     0 1px 2px rgb(0 0 0 / 0.4)
   );
   --ui-radius: 0.5rem;
 
   /* app colours */
-  --app-canvas: light-dark(#f7f5f0, #171614);
-  --app-income: light-dark(#3e7a4e, #8dc79a);
-  --app-expense: light-dark(#a8473a, #e0917f);
-  --app-danger-soft: light-dark(#f6e9e6, #3a211c);
+  --app-canvas: light-dark(#fafafa, #09090b);
+  --app-income: light-dark(#15803d, #4ade80);
+  --app-expense: light-dark(#b91c1c, #f87171);
+  --app-danger-soft: light-dark(#fef2f2, #2a1517);
 }
 
 body {
   font-family: var(--ui-font-sans);
+  font-feature-settings:
+    'cv11' 1,
+    'ss01' 1;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 @theme inline {
@@ -52,4 +57,14 @@ body {
   --color-canvas: var(--app-canvas);
   --color-income: var(--app-income);
   --color-expense: var(--app-expense);
+}
+
+/* A bordered white card: the one container style every screen shares. */
+@utility panel {
+  @apply rounded-lg border border-line bg-surface;
+}
+
+/* Small caps label that introduces a section. */
+@utility section-label {
+  @apply text-xs font-medium tracking-wide text-subtle uppercase;
 }

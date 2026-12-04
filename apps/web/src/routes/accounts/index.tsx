@@ -9,6 +9,7 @@ import { NO_STORE } from '#/lib/no-store'
 
 export const Route = createFileRoute('/accounts/')({
   loader: () => listAccounts(),
+  head: () => ({ meta: [{ title: 'Accounts · Daily Finance' }] }),
   headers: () => ({ 'Cache-Control': NO_STORE }),
   component: AccountsPage,
   errorComponent: AccountsError,

@@ -46,6 +46,7 @@ export const Route = createFileRoute('/transactions/')({
     ])
     return { rows, options }
   },
+  head: () => ({ meta: [{ title: 'Transactions · Daily Finance' }] }),
   headers: () => ({ 'Cache-Control': NO_STORE }),
   component: TransactionsPage,
   errorComponent: TransactionsError,

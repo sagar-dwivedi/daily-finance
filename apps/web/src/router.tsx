@@ -1,5 +1,6 @@
 import { createRouter as createTanStackRouter } from '@tanstack/react-router'
 
+import { PagePending } from '#/components/layout/PagePending'
 import { RouteError } from '#/components/layout/RouteError'
 
 import { routeTree } from './routeTree.gen'
@@ -9,12 +10,15 @@ export function getRouter() {
     routeTree,
     // Used by any route without its own errorComponent.
     defaultErrorComponent: RouteError,
+    // Only show the placeholder if loading takes longer than a blink.
+    defaultPendingComponent: PagePending,
+    defaultPendingMs: 200,
     scrollRestoration: true,
     defaultPreload: 'intent',
-    // Preloaded data is never reused: balances must reflect the latest
-    // transactions. Costs one extra fetch after a hover preload; raise this
-    // only if that cost matters more than fresh numbers.
-    defaultPreloadStaleTime: 0,
+    // A hover preload is reused for 30s, so repeat hovers don't refetch.
+    // Saves call router.invalidate({ sync: true }), so balances stay fresh
+    // after any change the app makes.
+    defaultPreloadStaleTime: 30_000,
   })
 
   return router
