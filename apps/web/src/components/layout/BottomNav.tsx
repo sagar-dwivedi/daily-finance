@@ -86,11 +86,10 @@ const UP = 24
 /**
  * Scrolling down collapses the pill to the current tab; scrolling up, nearing
  * the top, or reaching the end of the page (where you'd go next) expands it.
- * While typing, the whole bar steps aside for the keyboard.
+ * While typing, the whole bar steps aside for the keyboard (see styles.css).
  */
 function useNavState() {
   const [compact, setCompact] = useState(false)
-  const [typing, setTyping] = useState(false)
   useEffect(() => {
     let last = window.scrollY
     let direction = 0
@@ -111,23 +110,12 @@ function useNavState() {
       if (y <= 80 || y >= max - 8 || travelled <= -UP) setCompact(false)
       else if (travelled >= DOWN) setCompact(true)
     }
-    const onFocusIn = (event: FocusEvent) => {
-      const el = event.target
-      if (el instanceof HTMLElement && el.matches('input, textarea')) {
-        setTyping(true)
-      }
-    }
-    const onFocusOut = () => setTyping(false)
     window.addEventListener('scroll', onScroll, { passive: true })
-    document.addEventListener('focusin', onFocusIn)
-    document.addEventListener('focusout', onFocusOut)
     return () => {
       window.removeEventListener('scroll', onScroll)
-      document.removeEventListener('focusin', onFocusIn)
-      document.removeEventListener('focusout', onFocusOut)
     }
   }, [])
-  return { compact, typing, expand: () => setCompact(false) }
+  return { compact, expand: () => setCompact(false) }
 }
 
 /**
@@ -145,17 +133,15 @@ export function BottomNav() {
   const current = PAGES.findIndex((page) => isCurrentPage(page.to, pathname))
   const hereIcon = ICONS[PAGES[Math.max(current, 0)]?.to ?? '/']
 
-  const { compact, typing, expand } = useNavState()
-  // The action would point at the page you are already on.
-  const onNewTransaction = pathname === '/transactions/new'
+  const { compact, expand } = useNavState()
+  // New and edit are a focused task with their own action bar.
+  if (pathname.startsWith('/transactions/')) return null
 
   return (
     <nav
       aria-label="Main"
-      inert={typing}
-      className={`pointer-events-none fixed inset-x-0 bottom-0 z-10 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] transition-[translate] duration-300 [view-transition-name:bottom-nav] ${EASE} motion-reduce:transition-none md:hidden ${
-        typing ? 'translate-y-[150%]' : ''
-      }`}
+      data-bottom-nav=""
+      className={`pointer-events-none fixed inset-x-0 bottom-0 z-10 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] transition-[translate,visibility] duration-300 [view-transition-name:bottom-nav] ${EASE} motion-reduce:transition-none md:hidden`}
     >
       <div
         aria-hidden="true"
@@ -193,16 +179,14 @@ export function BottomNav() {
             </span>
           </button>
         </div>
-        {onNewTransaction ? null : (
-          <Button
-            data-variant="solid"
-            aria-label="New transaction"
-            className={`pointer-events-auto size-15.5 shrink-0 rounded-full px-0 text-3xl shadow-lg transition-[scale] duration-150 active:scale-90 ${TOUCH}`}
-            render={<Link to="/transactions/new" />}
-          >
-            <span aria-hidden="true">+</span>
-          </Button>
-        )}
+        <Button
+          data-variant="solid"
+          aria-label="New transaction"
+          className={`pointer-events-auto size-15.5 shrink-0 rounded-full px-0 text-3xl shadow-lg transition-[scale] duration-150 active:scale-90 ${TOUCH}`}
+          render={<Link to="/transactions/new" />}
+        >
+          <span aria-hidden="true">+</span>
+        </Button>
       </div>
     </nav>
   )

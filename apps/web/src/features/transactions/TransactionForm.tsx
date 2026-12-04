@@ -30,10 +30,12 @@ import {
   SelectValue,
 } from '@ui-sdk/react/select'
 import { toast } from '@ui-sdk/react/toast'
-import { type SyntheticEvent, useRef, useState } from 'react'
+import { type SyntheticEvent, useEffect, useRef, useState } from 'react'
 
 import { AmountInput } from '#/components/form/AmountInput'
 import { PageHeader } from '#/components/layout/PageHeader'
+import { shiftDay } from '#/lib/day'
+import { LOCALE } from '#/lib/format'
 import { parseRupees } from '#/lib/money'
 
 import {
@@ -88,6 +90,15 @@ export function TransactionForm(props: Props) {
   // Set by the "add another" button just before it submits the form.
   const addAnother = useRef(false)
   const form = useRef<HTMLFormElement>(null)
+
+  // A new transaction starts with the amount, as that is what you have in hand.
+  useEffect(() => {
+    if (props.mode === 'create') {
+      form.current
+        ?.querySelector<HTMLInputElement>('[data-slot="number-input-control"]')
+        ?.focus()
+    }
+  }, [props.mode])
 
   const locked = initial?.deleted === true
   const set = (patch: Partial<NewTransaction>) =>
@@ -160,7 +171,11 @@ export function TransactionForm(props: Props) {
   }
 
   return (
-    <form ref={form} onSubmit={save} className="mx-auto max-w-xl space-y-6">
+    <form
+      ref={form}
+      onSubmit={save}
+      className="touch-form mx-auto max-w-xl space-y-6 max-sm:pb-28"
+    >
       <Link
         to="/transactions"
         className="inline-block text-sm text-subtle no-underline transition-colors hover:text-ink"
@@ -171,7 +186,7 @@ export function TransactionForm(props: Props) {
         title={props.mode === 'create' ? 'New transaction' : 'Edit transaction'}
       />
 
-      <div className="space-y-6 panel p-6">
+      <div className="space-y-6 sm:panel sm:p-6">
         {locked ? (
           <output className="block rounded-lg bg-muted p-3 text-subtle">
             This transaction was deleted and can't be changed.
@@ -214,12 +229,32 @@ export function TransactionForm(props: Props) {
         <Field name="date">
           <FieldLabel>Date</FieldLabel>
           <DateInput
+            locale={LOCALE}
             className="w-full"
             value={draft.date || null}
             onValueChange={(value) => set({ date: value ?? '' })}
             disabled={locked}
             required
           />
+          <div className="flex gap-2 pt-1">
+            {(
+              [
+                ['Today', options.today],
+                ['Yesterday', shiftDay(options.today, -1)],
+              ] as const
+            ).map(([label, day]) => (
+              <Button
+                key={label}
+                type="button"
+                disabled={locked}
+                aria-pressed={draft.date === day}
+                className="h-8 px-3 text-xs aria-pressed:border-ink aria-pressed:bg-muted"
+                onClick={() => set({ date: day })}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
           <FieldError />
         </Field>
 
@@ -278,10 +313,12 @@ export function TransactionForm(props: Props) {
           </p>
         ) : null}
 
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-20 max-sm:flex-nowrap max-sm:border-t max-sm:border-line max-sm:bg-surface/95 max-sm:px-4 max-sm:pt-3 max-sm:pb-[calc(env(safe-area-inset-bottom)+0.75rem)] max-sm:backdrop-blur">
           {props.mode === 'edit' && !locked ? (
             <AlertDialog>
-              <AlertDialogTrigger>Delete</AlertDialogTrigger>
+              <AlertDialogTrigger className="max-sm:h-11">
+                Delete
+              </AlertDialogTrigger>
               <AlertDialogContent>
                 <AlertDialogTitle>Delete this transaction?</AlertDialogTitle>
                 <AlertDialogDescription>
@@ -297,17 +334,19 @@ export function TransactionForm(props: Props) {
                 </AlertDialogClose>
               </AlertDialogContent>
             </AlertDialog>
-          ) : (
-            <span />
-          )}
+          ) : null}
 
-          <div className="ml-auto flex items-center gap-2">
-            <Button onClick={() => void navigate({ to: '/transactions' })}>
+          <div className="ml-auto flex items-center gap-2 max-sm:flex-1">
+            <Button
+              className="max-sm:hidden"
+              onClick={() => void navigate({ to: '/transactions' })}
+            >
               Cancel
             </Button>
             {props.mode === 'create' ? (
               <Button
                 type="submit"
+                className="max-sm:h-11 max-sm:flex-1"
                 data-pending={saving || undefined}
                 onClick={() => {
                   addAnother.current = true
@@ -318,6 +357,7 @@ export function TransactionForm(props: Props) {
             ) : null}
             <Button
               type="submit"
+              className="max-sm:h-11 max-sm:flex-1"
               data-variant="solid"
               data-pending={saving || undefined}
               disabled={locked}
@@ -350,6 +390,7 @@ function AccountField({
     <Field name={name}>
       <FieldLabel>{label}</FieldLabel>
       <Select
+        presentation="auto"
         value={value || null}
         onValueChange={(next) => onChange(next ?? '')}
         disabled={disabled}
@@ -385,6 +426,7 @@ function CategoryField({
     <Field name="category">
       <FieldLabel>Category</FieldLabel>
       <Select
+        presentation="auto"
         value={value || NO_CATEGORY}
         onValueChange={(next) =>
           onChange(next === null || next === NO_CATEGORY ? '' : next)

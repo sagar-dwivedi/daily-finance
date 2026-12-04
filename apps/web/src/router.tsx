@@ -10,6 +10,8 @@ export function getRouter() {
     routeTree,
     // Used by any route without its own errorComponent.
     defaultErrorComponent: RouteError,
+    // The real error goes to the log; the screen shows a fixed message.
+    defaultOnCatch: (error) => console.error(error),
     // Only show the placeholder if loading takes longer than a blink.
     defaultPendingComponent: PagePending,
     defaultPendingMs: 200,

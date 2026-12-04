@@ -17,6 +17,8 @@ import {
   SelectValue,
 } from '@ui-sdk/react/select'
 
+import { LOCALE } from '#/lib/format'
+
 import type { FormOptions, TransactionFilters } from './types'
 
 /** Stands in for "no filter" in a Select, since an empty value isn't an option. */
@@ -35,6 +37,7 @@ export function FilterFields({ filters, options, update }: Controls) {
       <Field name="from">
         <FieldLabel>From</FieldLabel>
         <DateInput
+          locale={LOCALE}
           className="w-full"
           value={filters.from ?? null}
           onValueChange={(value) => update({ from: value ?? undefined })}
@@ -43,6 +46,7 @@ export function FilterFields({ filters, options, update }: Controls) {
       <Field name="to">
         <FieldLabel>To</FieldLabel>
         <DateInput
+          locale={LOCALE}
           className="w-full"
           value={filters.to ?? null}
           onValueChange={(value) => update({ to: value ?? undefined })}
@@ -51,6 +55,7 @@ export function FilterFields({ filters, options, update }: Controls) {
       <Field name="account">
         <FieldLabel>Account</FieldLabel>
         <Select
+          presentation="auto"
           value={filters.accountId ?? ALL}
           onValueChange={(value) =>
             update({ accountId: value && value !== ALL ? value : undefined })
@@ -73,6 +78,7 @@ export function FilterFields({ filters, options, update }: Controls) {
       <Field name="category">
         <FieldLabel>Category</FieldLabel>
         <Select
+          presentation="auto"
           value={filters.categoryId ?? ALL}
           onValueChange={(value) =>
             update({ categoryId: value && value !== ALL ? value : undefined })

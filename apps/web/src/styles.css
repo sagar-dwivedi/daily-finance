@@ -142,3 +142,30 @@ div:not([data-ready]) > [data-slot='navigation-menu'] [data-status='active'] {
     animation: none !important;
   }
 }
+
+/* On a phone the transaction form's controls are finger-sized, and the text is
+ * 16px, because iOS zooms the page into any field with smaller text. */
+@media (max-width: 639px) {
+  .touch-form [data-slot='input'],
+  .touch-form [data-slot='select-trigger'],
+  .touch-form [data-slot='date-input'],
+  .touch-form [data-slot='number-input-control'],
+  .touch-form [data-slot='number-input-decrement'],
+  .touch-form [data-slot='number-input-increment'] {
+    height: 2.75rem;
+  }
+  .touch-form [data-slot='input'],
+  .touch-form [data-slot='select-trigger'],
+  .touch-form [data-slot='date-input'] {
+    font-size: 1rem;
+  }
+}
+
+/* The phone keyboard would sit on top of the tab bar and hide what is being
+ * typed, so the bar steps aside while a text field (or a date segment) has
+ * focus. Hidden, it is also out of the tab order and the accessibility tree. */
+body:has(input:focus, textarea:focus, [data-slot='date-input-segment']:focus)
+  [data-bottom-nav] {
+  translate: 0 150%;
+  visibility: hidden;
+}

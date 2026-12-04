@@ -1,17 +1,13 @@
 import { useRouter, type ErrorComponentProps } from '@tanstack/react-router'
 import { Button } from '@ui-sdk/react/button'
-import { useEffect } from 'react'
 
 /**
- * Shown when a route's loader or render throws. The real error is logged for
- * developers; the screen shows a fixed message so internal details stay hidden.
+ * Shown when a route's loader or render throws. The router logs the real error
+ * (see getRouter); the screen shows a fixed message so internal details stay
+ * hidden.
  */
-export function RouteError({ error, reset }: ErrorComponentProps) {
+export function RouteError({ reset }: ErrorComponentProps) {
   const router = useRouter()
-
-  useEffect(() => {
-    console.error(error)
-  }, [error])
 
   // Re-run the loaders first so a retry fetches fresh data, then re-render.
   const retry = () => {
