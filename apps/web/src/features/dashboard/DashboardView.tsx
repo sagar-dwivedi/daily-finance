@@ -49,22 +49,26 @@ export function DashboardView({ data }: Readonly<{ data: DashboardData }>) {
             <p className="mt-2 text-sm text-subtle">
               Across {count} {count === 1 ? 'account' : 'accounts'}
             </p>
-            <div className="mt-6 flex flex-wrap gap-2">
+            <p className="mt-6 mb-2 section-label">Quick add</p>
+            <div className="grid grid-cols-3 gap-2 sm:max-w-md">
               <Button
+                className="w-full"
                 render={
                   <Link to="/transactions/new" search={{ type: 'income' }} />
                 }
               >
-                Add income
+                Income
               </Button>
               <Button
+                className="w-full"
                 render={
                   <Link to="/transactions/new" search={{ type: 'expense' }} />
                 }
               >
-                Add expense
+                Expense
               </Button>
               <Button
+                className="w-full"
                 render={
                   <Link to="/transactions/new" search={{ type: 'transfer' }} />
                 }

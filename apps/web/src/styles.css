@@ -59,3 +59,10 @@ a[data-slot='button'] {
   margin-inline-end: 0.5rem;
   color: var(--color-income);
 }
+
+/* On a phone the tab bar sits at the bottom; lift toasts above it. */
+@media (max-width: 767px) {
+  [data-slot='toast-region'][data-side='bottom'] {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+}

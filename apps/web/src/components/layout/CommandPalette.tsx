@@ -19,12 +19,7 @@ import {
 } from '@ui-sdk/react/dialog'
 import { useState } from 'react'
 
-const PAGES = [
-  { to: '/', label: 'Overview', keywords: ['dashboard', 'home'] },
-  { to: '/transactions', label: 'Transactions', keywords: ['history', 'list'] },
-  { to: '/accounts', label: 'Accounts', keywords: ['bank', 'balance'] },
-  { to: '/categories', label: 'Categories', keywords: ['labels'] },
-] as const
+import { PAGES, QUIET_BUTTON } from './nav'
 
 const ACTIONS = [
   {
@@ -49,7 +44,7 @@ export function CommandPalette() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger
         shortcut="mod+k"
-        render={<Button className="max-md:hidden" />}
+        render={<Button className={`max-md:hidden ${QUIET_BUTTON}`} />}
       >
         Search
         <DialogShortcut />

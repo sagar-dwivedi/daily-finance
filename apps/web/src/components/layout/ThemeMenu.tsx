@@ -12,6 +12,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@ui-sdk/react/tooltip'
 
 import { colorScheme } from '#/lib/color-scheme'
 
+import { QUIET_BUTTON } from './nav'
+
 const OPTIONS = [
   { value: 'system', label: 'System' },
   { value: 'light', label: 'Light' },
@@ -30,7 +32,9 @@ export function ThemeMenu() {
   return (
     <Menu>
       <Tooltip>
-        <TooltipTrigger render={<MenuTrigger render={<Button />} />}>
+        <TooltipTrigger
+          render={<MenuTrigger render={<Button className={QUIET_BUTTON} />} />}
+        >
           Theme
         </TooltipTrigger>
         <TooltipContent>Change the color theme</TooltipContent>

@@ -16,7 +16,9 @@ import {
 } from '@ui-sdk/react/toast'
 import type { ReactNode } from 'react'
 
+import { BottomNav } from './BottomNav'
 import { CommandPalette } from './CommandPalette'
+import { PAGES } from './nav'
 import { ThemeMenu } from './ThemeMenu'
 
 /** Router links get data-status="active" on the current page; style from that. */
@@ -48,43 +50,29 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
             >
               ₹
             </span>
-            <span className="max-sm:sr-only">Daily Finance</span>
+            Daily Finance
           </Link>
-          <Separator orientation="vertical" className="h-5 self-center" />
-          <NavigationMenu aria-label="Main" className="min-w-0 overflow-x-auto">
+          <Separator
+            orientation="vertical"
+            className="h-5 self-center max-md:hidden"
+          />
+          <NavigationMenu aria-label="Main" className="max-md:hidden">
             <NavigationMenuList className="gap-1">
-              <NavigationMenuItem>
-                <NavigationMenuLink
-                  className={NAV_LINK}
-                  render={<Link to="/" activeOptions={{ exact: true }} />}
-                >
-                  Overview
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-              <NavigationMenuItem>
-                <NavigationMenuLink
-                  className={NAV_LINK}
-                  render={<Link to="/transactions" />}
-                >
-                  Transactions
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-              <NavigationMenuItem>
-                <NavigationMenuLink
-                  className={NAV_LINK}
-                  render={<Link to="/accounts" />}
-                >
-                  Accounts
-                </NavigationMenuLink>
-              </NavigationMenuItem>
-              <NavigationMenuItem>
-                <NavigationMenuLink
-                  className={NAV_LINK}
-                  render={<Link to="/categories" />}
-                >
-                  Categories
-                </NavigationMenuLink>
-              </NavigationMenuItem>
+              {PAGES.map((page) => (
+                <NavigationMenuItem key={page.to}>
+                  <NavigationMenuLink
+                    className={NAV_LINK}
+                    render={
+                      <Link
+                        to={page.to}
+                        activeOptions={{ exact: page.to === '/' }}
+                      />
+                    }
+                  >
+                    {page.label}
+                  </NavigationMenuLink>
+                </NavigationMenuItem>
+              ))}
             </NavigationMenuList>
           </NavigationMenu>
           <div className="ml-auto flex shrink-0 items-center gap-2">
@@ -93,10 +81,10 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
             {onNewTransaction ? null : (
               <Button
                 data-variant="solid"
+                className="max-md:hidden"
                 render={<Link to="/transactions/new" />}
               >
-                <span className="sm:hidden">New</span>
-                <span className="hidden sm:inline">New transaction</span>
+                New transaction
               </Button>
             )}
           </div>
@@ -104,10 +92,11 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
       </header>
       <main
         id="main"
-        className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6 sm:py-8 lg:px-10 lg:py-10"
+        className="mx-auto max-w-[1600px] px-4 py-6 max-md:pb-28 sm:px-6 sm:py-8 lg:px-10 lg:py-10"
       >
         {children}
       </main>
+      <BottomNav />
       <ToastRegion side="bottom" align="end">
         {() => (
           <Toast>
