@@ -1,0 +1,42 @@
+apps/web/src/components/layout/BottomNav.tsx
+  s_2d73e153b7daed::t_82a8ee75a2cd8e 1,50-58,74-75,78-87,99-100,102-104
+  s_2d73e153b7daed::t_0f6be4cda9c31c 45-47,101
+  s_2d73e153b7daed::t_8fe5d0a86360aa 93-98
+  s_2d73e153b7daed::t_e352deb5d24e41 2-44,48,59-65,68-72,76-77,88-90,92,108,117-120
+  s_2d73e153b7daed::t_66651a41864b2d 49,67,112
+  s_2d73e153b7daed::t_5f7eef36fa31c3 66,73,91,105-107,109-111,113-116
+apps/web/src/styles.css
+  s_2d73e153b7daed::t_66651a41864b2d 66
+  s_2d73e153b7daed::t_e352deb5d24e41 62-65,67-68
+apps/web/src/components/layout/CommandPalette.tsx
+  s_2d73e153b7daed::t_30bc2a39fa6409 22,47
+apps/web/src/components/layout/nav.ts
+  s_2d73e153b7daed::t_281be907412f5d 1-11
+apps/web/src/routes/__root.tsx
+  s_2d73e153b7daed::t_e352deb5d24e41 22-25
+apps/web/src/features/dashboard/DashboardView.tsx
+  s_2d73e153b7daed::t_8fe5d0a86360aa 52-53,55,60,63,68,71
+apps/web/src/components/layout/AppShell.tsx
+  s_2d73e153b7daed::t_e352deb5d24e41 19,53,84,87,99
+  s_2d73e153b7daed::t_281be907412f5d 21,59,61-75
+  s_2d73e153b7daed::t_30bc2a39fa6409 55-58
+  s_2d73e153b7daed::t_66651a41864b2d 95
+apps/web/src/components/layout/ThemeMenu.tsx
+  s_2d73e153b7daed::t_30bc2a39fa6409 15-16,35-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "5577614f03697a2117268ec061f42108000e62a4",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
