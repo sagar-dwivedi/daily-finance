@@ -1,0 +1,22 @@
+apps/web/src/features/dashboard/DashboardView.tsx
+  s_2d73e153b7daed::t_3f38fdb632b216 46,52,55,63,71,100,113,142,185
+  s_2d73e153b7daed::t_6bb746e5f77464 42-43,211
+apps/web/src/components/ui/Panel.tsx
+  s_2d73e153b7daed::t_3f38fdb632b216 11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "61d64505eb4baaad8a41e6e545e960c9cf1c5f1b",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
