@@ -1,0 +1,57 @@
+apps/web/src/features/transactions/TransactionsView.tsx
+  s_2d73e153b7daed::t_6a6c4227124886 91,99,159-171
+  s_2d73e153b7daed::t_efeff5d14f3e8f 185
+apps/web/src/components/layout/AppShell.tsx
+  s_2d73e153b7daed::t_42f28fc509b7cb 18,20,89-90,101
+  s_2d73e153b7daed::t_91cac54290406e 19,91
+  s_2d73e153b7daed::t_2725df8fad3622 9
+  s_2d73e153b7daed::t_744521dfef57bd 1,26-29,42,92-100
+  s_2d73e153b7daed::t_efeff5d14f3e8f 52
+apps/web/src/theme.css
+  s_2d73e153b7daed::t_91cac54290406e 71-78
+apps/web/src/lib/color-scheme.ts
+  s_2d73e153b7daed::t_91cac54290406e 1-7
+apps/web/src/components/layout/CommandPalette.tsx
+  s_2d73e153b7daed::t_c283cc09189458 58-70,72,101-116
+  s_2d73e153b7daed::t_42f28fc509b7cb 1-57,73-100,117-118
+  s_2d73e153b7daed::t_f6316820a5a1e9 71
+apps/web/src/features/transactions/TransactionForm.tsx
+  s_2d73e153b7daed::t_efeff5d14f3e8f 151
+  s_2d73e153b7daed::t_744521dfef57bd 202
+apps/web/src/styles.css
+  s_2d73e153b7daed::t_efeff5d14f3e8f 30-34
+apps/web/src/components/ui/TruncatedText.tsx
+  s_2d73e153b7daed::t_91cac54290406e 1-27
+apps/web/src/components/layout/ThemeMenu.tsx
+  s_2d73e153b7daed::t_91cac54290406e 1-41,43-55
+  s_2d73e153b7daed::t_5ab96e7061c7e7 42
+apps/web/src/components/form/AmountInput.tsx
+  s_2d73e153b7daed::t_744521dfef57bd 19
+apps/web/src/features/categories/CategoriesView.tsx
+  s_2d73e153b7daed::t_efeff5d14f3e8f 104
+apps/web/src/routes/__root.tsx
+  s_2d73e153b7daed::t_91cac54290406e 10,14,45,50
+apps/web/src/components/ui/Avatar.tsx
+  s_2d73e153b7daed::t_42f28fc509b7cb 1-3,6-10
+apps/web/src/components/ui/TransactionLine.tsx
+  s_2d73e153b7daed::t_91cac54290406e 3-4,36
+apps/web/src/features/dashboard/DashboardView.tsx
+  s_2d73e153b7daed::t_42f28fc509b7cb 3-9,65-72
+  s_2d73e153b7daed::t_efeff5d14f3e8f 20,107,150
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "0acf0d9db8476cced38959781241b25bf587be2d",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
