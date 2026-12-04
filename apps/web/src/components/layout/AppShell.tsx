@@ -14,7 +14,7 @@ import {
   ToastRegion,
   ToastTitle,
 } from '@ui-sdk/react/toast'
-import { type ReactNode, useEffect } from 'react'
+import { type ReactNode, useEffect, useRef } from 'react'
 
 import { syncThemeColor } from '#/lib/color-scheme'
 
@@ -22,17 +22,23 @@ import { BottomNav } from './BottomNav'
 import { CommandPalette } from './CommandPalette'
 import { PAGES } from './nav'
 import { ThemeToggle } from './ThemeToggle'
+import { useNavIndicator } from './useNavIndicator'
+import { useNavShortcuts } from './useNavShortcuts'
 
 /** Router links get data-status="active" on the current page; style from that. */
 const NAV_LINK =
-  'rounded-md px-3 py-1.5 text-sm font-medium text-subtle transition-colors hover:text-ink data-[status=active]:bg-muted data-[status=active]:text-ink'
+  'relative z-10 rounded-md px-3 py-1.5 text-sm font-medium text-subtle transition-colors hover:text-ink data-[status=active]:text-ink'
 
 export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
   useEffect(() => syncThemeColor(), [])
+  useNavShortcuts()
+  const navBox = useRef<HTMLDivElement>(null)
+  useNavIndicator(navBox)
   // The button would point at the page you are already on.
-  const onNewTransaction = useRouterState({
-    select: (state) => state.location.pathname === '/transactions/new',
+  const pathname = useRouterState({
+    select: (state) => state.location.pathname,
   })
+  const onNewTransaction = pathname === '/transactions/new'
   return (
     <div className="min-h-screen bg-canvas text-ink">
       <a
@@ -41,7 +47,7 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
       >
         Skip to content
       </a>
-      <header className="sticky top-0 z-10 border-b border-line bg-surface/80 backdrop-blur">
+      <header className="sticky top-0 z-10 border-b border-line bg-surface/80 backdrop-blur [view-transition-name:app-header]">
         <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-4 px-4 sm:gap-6 sm:px-6 lg:px-10">
           <Link
             to="/"
@@ -59,25 +65,28 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
             orientation="vertical"
             className="h-5 self-center max-md:hidden"
           />
-          <NavigationMenu aria-label="Main" className="max-md:hidden">
-            <NavigationMenuList className="gap-1">
-              {PAGES.map((page) => (
-                <NavigationMenuItem key={page.to}>
-                  <NavigationMenuLink
-                    className={NAV_LINK}
-                    render={
-                      <Link
-                        to={page.to}
-                        activeOptions={{ exact: page.to === '/' }}
-                      />
-                    }
-                  >
-                    {page.label}
-                  </NavigationMenuLink>
-                </NavigationMenuItem>
-              ))}
-            </NavigationMenuList>
-          </NavigationMenu>
+          <div ref={navBox} className="relative max-md:hidden">
+            <span aria-hidden="true" data-nav-indicator="" />
+            <NavigationMenu aria-label="Main">
+              <NavigationMenuList className="gap-1">
+                {PAGES.map((page) => (
+                  <NavigationMenuItem key={page.to}>
+                    <NavigationMenuLink
+                      className={NAV_LINK}
+                      render={
+                        <Link
+                          to={page.to}
+                          activeOptions={{ exact: page.to === '/' }}
+                        />
+                      }
+                    >
+                      {page.label}
+                    </NavigationMenuLink>
+                  </NavigationMenuItem>
+                ))}
+              </NavigationMenuList>
+            </NavigationMenu>
+          </div>
           <div className="ml-auto flex shrink-0 items-center gap-2">
             <CommandPalette />
             <ThemeToggle />

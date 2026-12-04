@@ -17,6 +17,19 @@ const ICON_PROPS = {
   className: 'size-5',
 } as const
 
+/**
+ * Cross-fades the whole page while the theme changes, using the browser's view
+ * transitions. Without them, or with reduced motion on, it just switches.
+ */
+function fade(change: () => void) {
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (reduce || !document.startViewTransition) {
+    change()
+    return
+  }
+  document.startViewTransition(change)
+}
+
 /** One press flips between light and dark; matching the device goes back to System. */
 export function ThemeToggle() {
   // Subscribing keeps the device's scheme up to date for the toggle.
@@ -31,10 +44,12 @@ export function ThemeToggle() {
             className={`size-9 px-0 ${QUIET_BUTTON}`}
             onClick={(event) => {
               const next = resolved === 'dark' ? 'light' : 'dark'
-              colorScheme.set(next === system ? 'system' : next, {
-                reason: 'toggle-press',
-                event: event.nativeEvent,
-              })
+              fade(() =>
+                colorScheme.set(next === system ? 'system' : next, {
+                  reason: 'toggle-press',
+                  event: event.nativeEvent,
+                }),
+              )
             }}
           />
         }

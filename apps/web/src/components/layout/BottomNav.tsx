@@ -2,7 +2,7 @@ import { Link, useRouterState } from '@tanstack/react-router'
 import { Button } from '@ui-sdk/react/button'
 import { type ReactNode, useEffect, useState } from 'react'
 
-import { PAGES } from './nav'
+import { isCurrentPage, PAGES } from './nav'
 
 type Page = (typeof PAGES)[number]
 
@@ -46,6 +46,12 @@ const ICONS: Record<Page['to'], ReactNode> = {
 const TOUCH =
   'touch-manipulation [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none'
 
+const EASE = 'ease-[cubic-bezier(0.32,0.72,0,1)]'
+
+/** The frosted pill. Both the full bar and the collapsed one use it. */
+const PILL =
+  'rounded-full border border-line bg-surface/90 shadow-lg backdrop-blur-xl'
+
 const TAB = `relative flex h-12 items-center justify-center rounded-full text-subtle no-underline transition-[color,scale] duration-200 active:scale-95 data-[status=active]:text-ink data-[status=active]:*:fill-ink/15 ${TOUCH}`
 
 // Written out so Tailwind sees every class: the capsule moves one tab per step.
@@ -73,26 +79,45 @@ function Tab({ page, current }: Readonly<{ page: Page; current: boolean }>) {
   )
 }
 
-/** True while the bar should be out of the way: scrolling down, or typing. */
-function useAutoHide() {
-  const [hidden, setHidden] = useState(false)
+/** How far to move in one direction before the bar reacts, so it doesn't flutter. */
+const DOWN = 32
+const UP = 24
+
+/**
+ * Scrolling down collapses the pill to the current tab; scrolling up, nearing
+ * the top, or reaching the end of the page (where you'd go next) expands it.
+ * While typing, the whole bar steps aside for the keyboard.
+ */
+function useNavState() {
+  const [compact, setCompact] = useState(false)
+  const [typing, setTyping] = useState(false)
   useEffect(() => {
     let last = window.scrollY
+    let direction = 0
+    let anchor = last // where the current run in one direction began
     const onScroll = () => {
-      const delta = window.scrollY - last
-      if (Math.abs(delta) < 8) return
-      // Scrolling down hides it; up, or being near the top, brings it back.
-      setHidden(delta > 0 && window.scrollY > 80)
-      last = window.scrollY
+      const y = window.scrollY
+      const max = document.documentElement.scrollHeight - window.innerHeight
+      // Rubber-banding past either end isn't a scroll the reader chose.
+      if (y < 0 || y > max) return
+      const delta = y - last
+      last = y
+      if (delta === 0) return
+      if (Math.sign(delta) !== direction) {
+        direction = Math.sign(delta)
+        anchor = y - delta
+      }
+      const travelled = y - anchor
+      if (y <= 80 || y >= max - 8 || travelled <= -UP) setCompact(false)
+      else if (travelled >= DOWN) setCompact(true)
     }
-    // The keyboard would sit on top of the bar and hide what is being typed.
     const onFocusIn = (event: FocusEvent) => {
       const el = event.target
       if (el instanceof HTMLElement && el.matches('input, textarea')) {
-        setHidden(true)
+        setTyping(true)
       }
     }
-    const onFocusOut = () => setHidden(false)
+    const onFocusOut = () => setTyping(false)
     window.addEventListener('scroll', onScroll, { passive: true })
     document.addEventListener('focusin', onFocusIn)
     document.addEventListener('focusout', onFocusOut)
@@ -102,35 +127,34 @@ function useAutoHide() {
       document.removeEventListener('focusout', onFocusOut)
     }
   }, [])
-  return hidden
+  return { compact, typing, expand: () => setCompact(false) }
 }
 
 /**
  * The phone's main navigation, in the iOS style: a floating pill of tabs with
  * a capsule that slides to the current one, and the action people repeat,
- * adding a transaction, as a round button beside it.
+ * adding a transaction, as a round button beside it. Scrolling collapses the
+ * pill to the current tab. Only transform and opacity animate, so it stays on
+ * the GPU and doesn't re-lay-out the page.
  */
 export function BottomNav() {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   })
   // /transactions/new belongs under Transactions; an unknown path shows no capsule.
-  const current = PAGES.findIndex((page) =>
-    page.to === '/'
-      ? pathname === '/'
-      : pathname === page.to || pathname.startsWith(`${page.to}/`),
-  )
+  const current = PAGES.findIndex((page) => isCurrentPage(page.to, pathname))
+  const hereIcon = ICONS[PAGES[Math.max(current, 0)]?.to ?? '/']
 
-  const hidden = useAutoHide()
+  const { compact, typing, expand } = useNavState()
   // The action would point at the page you are already on.
   const onNewTransaction = pathname === '/transactions/new'
 
   return (
     <nav
       aria-label="Main"
-      inert={hidden}
-      className={`pointer-events-none fixed inset-x-0 bottom-0 z-10 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] transition-[translate] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none md:hidden ${
-        hidden ? 'translate-y-[150%]' : ''
+      inert={typing}
+      className={`pointer-events-none fixed inset-x-0 bottom-0 z-10 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] transition-[translate] duration-300 [view-transition-name:bottom-nav] ${EASE} motion-reduce:transition-none md:hidden ${
+        typing ? 'translate-y-[150%]' : ''
       }`}
     >
       <div
@@ -138,16 +162,36 @@ export function BottomNav() {
         className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-linear-to-t from-canvas via-canvas/85 to-transparent"
       />
       <div className="relative mx-auto flex max-w-md items-center gap-3 px-4">
-        <div className="pointer-events-auto relative grid flex-1 grid-cols-4 gap-0 rounded-full border border-line bg-surface/90 p-1.5 shadow-lg backdrop-blur-xl">
-          <span
-            aria-hidden="true"
-            className={`absolute inset-y-1.5 left-1.5 w-[calc((100%-0.75rem)/4)] rounded-full bg-muted transition-[translate,opacity] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none ${
-              SLIDE[Math.max(current, 0)]
-            } ${current < 0 ? 'opacity-0' : ''}`}
-          />
-          {PAGES.map((page, index) => (
-            <Tab key={page.to} page={page} current={index === current} />
-          ))}
+        <div className="pointer-events-auto relative h-15.5 flex-1">
+          <div
+            inert={compact}
+            className={`${PILL} absolute inset-0 grid origin-left grid-cols-4 p-1.5 transition-[scale,opacity,visibility] duration-300 ${EASE} motion-reduce:transition-none ${
+              compact ? 'invisible scale-x-25 opacity-0' : ''
+            }`}
+          >
+            <span
+              aria-hidden="true"
+              className={`absolute inset-y-1.5 left-1.5 w-[calc((100%-0.75rem)/4)] rounded-full bg-muted transition-[translate,opacity] duration-300 ${EASE} motion-reduce:transition-none ${
+                SLIDE[Math.max(current, 0)]
+              } ${current < 0 ? 'opacity-0' : ''}`}
+            />
+            {PAGES.map((page, index) => (
+              <Tab key={page.to} page={page} current={index === current} />
+            ))}
+          </div>
+          <button
+            type="button"
+            aria-label="Show navigation"
+            inert={!compact}
+            onClick={expand}
+            className={`${PILL} absolute top-0 left-0 grid h-full w-18 origin-left place-items-center text-ink transition-[scale,opacity,visibility] duration-300 ${EASE} active:scale-95 motion-reduce:transition-none ${TOUCH} ${
+              compact ? '' : 'pointer-events-none invisible scale-90 opacity-0'
+            }`}
+          >
+            <span className="grid h-12 w-15 place-items-center rounded-full bg-muted *:fill-ink/15">
+              {hereIcon}
+            </span>
+          </button>
         </div>
         {onNewTransaction ? null : (
           <Button
