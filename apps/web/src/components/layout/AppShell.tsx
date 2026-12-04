@@ -21,6 +21,7 @@ import { syncThemeColor } from '#/lib/color-scheme'
 import { BottomNav } from './BottomNav'
 import { CommandPalette } from './CommandPalette'
 import { PAGES } from './nav'
+import { SyncStatus } from './SyncStatus'
 import { ThemeToggle } from './ThemeToggle'
 import { useNavIndicator } from './useNavIndicator'
 import { useNavShortcuts } from './useNavShortcuts'
@@ -31,6 +32,12 @@ const NAV_LINK =
 
 export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
   useEffect(() => syncThemeColor(), [])
+  useEffect(() => {
+    // Production only: the dev server's files change on every edit.
+    if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+      void navigator.serviceWorker.register('/sw.js')
+    }
+  }, [])
   useNavShortcuts()
   const navBox = useRef<HTMLDivElement>(null)
   useNavIndicator(navBox)
@@ -106,6 +113,7 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
         id="main"
         className="mx-auto max-w-[1600px] px-4 py-6 max-md:pb-28 sm:px-6 sm:py-8 lg:px-10 lg:py-10"
       >
+        <SyncStatus />
         {children}
       </main>
       <BottomNav />

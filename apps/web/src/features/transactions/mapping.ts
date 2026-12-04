@@ -19,6 +19,7 @@ import type {
 
 export function toCreateBody(input: NewTransaction) {
   const common = {
+    ...(input.id ? { id: input.id } : {}),
     amount: parseRupees(input.amount),
     occurredAt: dayStart(input.date),
     description: input.description.trim() || undefined,

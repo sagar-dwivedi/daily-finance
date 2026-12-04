@@ -1,3 +1,28 @@
+# Using it from your phone
+
+The data lives on this laptop. The phone opens the app over your home Wi-Fi, and
+if the laptop is off it still opens (from a saved copy) and keeps new entries on
+the phone until the laptop answers again.
+
+One-time setup. A browser only keeps an app for offline use on a secure page, and
+`http://<laptop address>` isn't one, so tell the phone's browser to trust that
+address:
+
+1. `bun run build && bun run preview`, and note the Network address it prints,
+   like `http://192.168.0.105:4173` (or scan the QR code).
+2. On the phone, in Brave or Chrome, open `brave://flags` (or `chrome://flags`),
+   search for "Insecure origins treated as secure", turn it on, type that same
+   address in the box, and relaunch the browser.
+3. Open the address. The browser menu now offers "Install app".
+4. Open the app once with the laptop on, so the phone saves a copy.
+
+The laptop's address can change when the router hands out a new one; give the
+laptop a fixed address in the router, or repeat step 2 with the new address.
+
+Entries made while the laptop is out of reach show as "waiting to sync" at the top
+of the page, and send themselves when it is back (or tap "Sync now"). Only new
+transactions can be made offline; editing and deleting need the laptop.
+
 Welcome to your new TanStack Start app!
 
 # Getting Started

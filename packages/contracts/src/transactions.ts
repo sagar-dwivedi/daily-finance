@@ -2,7 +2,11 @@ import { t, type UnwrapSchema } from 'elysia'
 
 import { Description, Id, Instant, Paise } from './common'
 
-const Money = { amount: Paise, occurredAt: Instant }
+/**
+ * `id` is optional: a client that may retry (a phone that was offline) makes the
+ * id itself, so sending the same entry twice records it once.
+ */
+const Money = { id: t.Optional(Id), amount: Paise, occurredAt: Instant }
 
 /** Income and expense share one shape; only `type` differs. */
 const AccountEntry = t.Object({

@@ -39,7 +39,12 @@ export const Route = createRootRoute({
       // Private finance data: keep search engines from indexing any page.
       { name: 'robots', content: 'noindex, nofollow' },
     ],
-    links: [{ rel: 'stylesheet', href: appCss }],
+    links: [
+      { rel: 'stylesheet', href: appCss },
+      // Lets the phone install the app and open it with the laptop off.
+      { rel: 'manifest', href: '/manifest.webmanifest' },
+      { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
+    ],
   }),
   component: RootComponent,
   notFoundComponent: NotFound,

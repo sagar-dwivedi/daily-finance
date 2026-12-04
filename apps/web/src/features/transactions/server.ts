@@ -46,6 +46,7 @@ function parseTransaction(input: unknown): NewTransaction {
   const data = record(input)
   const kind = kindOf(data.kind)
   return {
+    id: optionalText(data.id, 'Id', ID_MAX) || undefined,
     kind,
     amount: rupees(data.amount, 'Amount'),
     date: requiredDay(data.date, 'Date'),

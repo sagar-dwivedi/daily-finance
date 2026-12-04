@@ -12,6 +12,8 @@ import type { Deps, TransactionFilter } from '../ports'
 import { requireActiveAccount, requireUsableCategory } from './references'
 
 type RecordTransactionInput = Readonly<{
+  /** Supply one to make a retry safe: an entry with this id is recorded once. */
+  id?: string
   /** Paise, positive. */
   amount: number
   description?: string
@@ -30,8 +32,13 @@ export async function recordTransaction(
   deps: Deps,
   input: RecordTransactionInput,
 ): Promise<Transaction> {
+  const id = TransactionId.of(input.id ?? deps.ids.next())
+  if (input.id !== undefined) {
+    const existing = await deps.transactions.findById(id)
+    if (existing) return existing
+  }
   const base = {
-    id: TransactionId.of(deps.ids.next()),
+    id,
     amount: Money.create(input.amount),
     description: input.description,
     occurredAt: input.occurredAt,

@@ -37,7 +37,9 @@ import { PageHeader } from '#/components/layout/PageHeader'
 import { shiftDay } from '#/lib/day'
 import { LOCALE } from '#/lib/format'
 import { parseRupees } from '#/lib/money'
+import { newId } from '#/lib/new-id'
 import { notify } from '#/lib/notify'
+import { enqueue, isNetworkError } from '#/lib/outbox'
 
 import {
   createTransaction,
@@ -90,6 +92,9 @@ export function TransactionForm(props: Props) {
   const [saving, setSaving] = useState(false)
   // Outside the form: a dialog inside it would share its fields and Enter key.
   const [deleteDialog] = useState(() => createDialogController())
+  // One id per entry, kept across retries and replaced after each save, so the
+  // laptop records a resent entry once.
+  const entryId = useRef(newId())
   // Set by the "add another" button just before it submits the form.
   const addAnother = useRef(false)
   const form = useRef<HTMLFormElement>(null)
@@ -119,10 +124,21 @@ export function TransactionForm(props: Props) {
     if (saving) return
     setError(null)
     setSaving(true)
+    // True when the laptop couldn't be reached and the entry waits on this phone.
+    let queued = false
     try {
       parseRupees(draft.amount) // reject bad amounts before the round trip
       if (props.mode === 'create') {
-        await create({ data: draft })
+        const entry = { ...draft, id: entryId.current }
+        try {
+          // A laptop that isn't answering shouldn't leave the phone waiting.
+          await create({ data: entry, signal: AbortSignal.timeout(8000) })
+        } catch (err) {
+          if (!isNetworkError(err)) throw err
+          enqueue(entry)
+          queued = true
+        }
+        entryId.current = newId()
       } else {
         await update({
           data: {
@@ -136,10 +152,14 @@ export function TransactionForm(props: Props) {
         })
       }
       // Balances on the dashboard and the list both come from loaders.
-      await router.invalidate({ sync: true })
-      const saved =
-        props.mode === 'create' ? 'Transaction recorded' : 'Changes saved'
-      if (again) {
+      if (!queued) await router.invalidate({ sync: true })
+      const saved = queued
+        ? 'Saved on this phone. It will sync when the laptop is back.'
+        : props.mode === 'create'
+          ? 'Transaction recorded'
+          : 'Changes saved'
+      // Offline there is no list to go back to, so stay and start the next one.
+      if (again || queued) {
         notify(saved)
         // Keep type, date and account: entries usually come in batches.
         set({ amount: '', description: '' })

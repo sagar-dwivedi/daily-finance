@@ -53,6 +53,8 @@ export type FormOptions = {
 
 /** What the form submits for a new transaction. Amount is rupees as typed. */
 export type NewTransaction = {
+  /** Made by the client for a new entry, so a retry records it once. */
+  id?: string
   kind: TxKind
   amount: string
   date: string

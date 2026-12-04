@@ -328,3 +328,21 @@ describe('listTransactions', () => {
     expect(await ids({ includeDeleted: true })).toEqual([c.id, b.id, a.id])
   })
 })
+
+describe('recording with a client id', () => {
+  test('sending the same entry twice records it once', async () => {
+    const { deps } = await setup()
+    const input = {
+      id: 'tx-from-phone',
+      type: 'expense',
+      amount: 500,
+      accountId: 'cash',
+      occurredAt: when,
+    } as const
+    const first = await recordTransaction(deps, input)
+    const again = await recordTransaction(deps, input)
+
+    expect(again.id).toBe(first.id)
+    expect(await listTransactions(deps, {})).toHaveLength(1)
+  })
+})
