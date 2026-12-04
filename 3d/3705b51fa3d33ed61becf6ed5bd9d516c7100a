@@ -1,0 +1,21 @@
+package.json
+  s_2d73e153b7daed::t_fb15d9860b842a 26
+bun.lock
+  s_2d73e153b7daed::t_f607650859ea51 13,434,436,438,440,442,444,446,448,794
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "3d3705b51fa3d33ed61becf6ed5bd9d516c7100a",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
