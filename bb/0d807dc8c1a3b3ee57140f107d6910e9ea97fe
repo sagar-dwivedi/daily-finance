@@ -1,0 +1,57 @@
+apps/web/src/lib/notify.ts
+  s_2d73e153b7daed::t_681c5f87406203 1-16
+apps/web/src/features/accounts/AccountsView.tsx
+  s_2d73e153b7daed::t_639e1b2191ac28 168-174,176,181-182,185,188,193,201-232
+  s_2d73e153b7daed::t_9e9205436bbe53 27,56-57,59-62,253-258,270
+  s_2d73e153b7daed::t_681c5f87406203 30,112,118,293
+  s_2d73e153b7daed::t_4aabe4c51387a3 31,58,262-263,265
+  s_2d73e153b7daed::t_624b4d9b6e2fcc 264,300
+  s_2d73e153b7daed::t_ea715e99e531db 96-97,156-158,166-167,175,177-180,183-184,186-187,189-192,194-196
+  s_2d73e153b7daed::t_b368862813f4dd 290
+  s_2d73e153b7daed::t_1b0be133fffc41 268,308-311,326-329
+  s_2d73e153b7daed::t_15df00f4a61db6 82
+  s_2d73e153b7daed::t_2a13c2b072dd4c 23,124-133,135-140,142-147,149-155,159-165,233-249,325,330-332
+  s_2d73e153b7daed::t_1d0c8d8d729cf3 250,292
+apps/web/src/routes/__root.tsx
+  s_2d73e153b7daed::t_72bb8eb80f6c37 24-27
+apps/web/src/features/transactions/TransactionForm.tsx
+  s_2d73e153b7daed::t_681c5f87406203 40,138,164
+  s_2d73e153b7daed::t_39310a2581680b 321-323,325-327,329,332,334-335,337-342,345,479-494
+  s_2d73e153b7daed::t_58a6b23011c904 5-13,317-320,328,330-331,333,336,343-344,346-347
+  s_2d73e153b7daed::t_36757eeeca234c 495
+apps/web/src/lib/notify.test.ts
+  s_2d73e153b7daed::t_d655ae639077fd 4
+  s_2d73e153b7daed::t_681c5f87406203 1-3,5-26
+apps/web/src/lib/create-dialogs.ts
+  s_2d73e153b7daed::t_9e9205436bbe53 1-8
+apps/web/src/features/categories/CategoriesView.tsx
+  s_2d73e153b7daed::t_4aabe4c51387a3 27,149-150,152
+  s_2d73e153b7daed::t_b368862813f4dd 177
+  s_2d73e153b7daed::t_9e9205436bbe53 25,140-145,159,218-222
+  s_2d73e153b7daed::t_624b4d9b6e2fcc 151,187
+  s_2d73e153b7daed::t_681c5f87406203 26,99,105,180
+  s_2d73e153b7daed::t_dc2aebed30ed45 179
+apps/web/src/components/layout/BottomNav.tsx
+  s_2d73e153b7daed::t_639e1b2191ac28 5-6,47-51,53-54,56-58,60-64,157,203-208,210-222
+  s_2d73e153b7daed::t_4aabe4c51387a3 52,55,59,209
+apps/web/src/lib/sheet-focus.ts
+  s_2d73e153b7daed::t_4aabe4c51387a3 1-11
+apps/web/src/components/layout/AppShell.tsx
+  s_2d73e153b7daed::t_681c5f87406203 112
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "bb0d807dc8c1a3b3ee57140f107d6910e9ea97fe",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
