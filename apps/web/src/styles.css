@@ -14,6 +14,14 @@ body,
   min-height: 100%;
 }
 
+/* Keep the scrollbar's space on every page, so short and long pages (and an
+ * open dialog, which hides it) don't shift the layout sideways. */
+html {
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--ui-border) transparent;
+}
+
 body {
   margin: 0;
 }
