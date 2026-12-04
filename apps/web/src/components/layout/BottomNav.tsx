@@ -4,7 +4,7 @@ import { type ReactNode, useEffect, useState } from 'react'
 
 import { newAccountDialog, newCategoryDialog } from '#/lib/create-dialogs'
 
-import { isCurrentPage, PAGES } from './nav'
+import { hidesBottomNav, isCurrentPage, PAGES } from './nav'
 
 type Page = (typeof PAGES)[number]
 
@@ -151,6 +151,12 @@ export function BottomNav() {
   const pathname = useRouterState({
     select: (state) => state.location.pathname,
   })
+  // The bar hides when the page does, not the moment a tap starts navigating,
+  // so it can fade with the page instead of vanishing while the old one shows.
+  const shownPath = useRouterState({
+    select: (state) =>
+      state.resolvedLocation?.pathname ?? state.location.pathname,
+  })
   // /transactions/new belongs under Transactions; an unknown path shows no capsule.
   const current = PAGES.findIndex((page) => isCurrentPage(page.to, pathname))
   const hereIcon = ICONS[PAGES[Math.max(current, 0)]?.to ?? '/']
@@ -158,7 +164,7 @@ export function BottomNav() {
   const { compact, expand } = useNavState()
   const action = PAGE_ACTIONS[pathname]
   // New and edit are a focused task with their own action bar.
-  if (pathname.startsWith('/transactions/')) return null
+  if (hidesBottomNav(shownPath)) return null
 
   return (
     <nav

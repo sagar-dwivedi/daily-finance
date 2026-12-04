@@ -1,5 +1,6 @@
 import { createRouter as createTanStackRouter } from '@tanstack/react-router'
 
+import { hidesBottomNav } from '#/components/layout/nav'
 import { PagePending } from '#/components/layout/PagePending'
 import { RouteError } from '#/components/layout/RouteError'
 
@@ -16,9 +17,17 @@ export function getRouter() {
     defaultPendingComponent: PagePending,
     defaultPendingMs: 200,
     scrollRestoration: true,
-    // Pages cross-fade instead of swapping; styles.css sets the speed. The type
-    // lets the stylesheet treat a route change differently from the theme fade.
-    defaultViewTransition: { types: ['route'] },
+    // Pages cross-fade instead of swapping; styles.css sets the speed. The types
+    // let the stylesheet treat a route change differently from the theme fade,
+    // and keep the tab bar live only when both pages show it.
+    defaultViewTransition: {
+      types: ({ fromLocation, toLocation }) =>
+        fromLocation &&
+        !hidesBottomNav(fromLocation.pathname) &&
+        !hidesBottomNav(toLocation.pathname)
+          ? ['route', 'tabs']
+          : ['route'],
+    },
     defaultPreload: 'intent',
     // A hover preload is reused for 30s, so repeat hovers don't refetch.
     // Saves call router.invalidate({ sync: true }), so balances stay fresh

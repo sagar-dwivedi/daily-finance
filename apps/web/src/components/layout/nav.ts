@@ -29,3 +29,8 @@ export const NEW_KEY = 'n'
 /** ui-sdk has no quiet button variant; header tools use this so "New transaction" leads. */
 export const QUIET_BUTTON =
   'border-transparent bg-transparent text-subtle hover:bg-muted hover:text-ink'
+
+/** New and edit transaction are a focused task with their own action bar. */
+export function hidesBottomNav(pathname: string): boolean {
+  return pathname.startsWith('/transactions/')
+}

@@ -117,13 +117,23 @@ div:not([data-ready]) > [data-slot='navigation-menu'] [data-status='active'] {
 /* On a route change the header and the phone's tab bar are not part of the page
  * fade: they show live, so the nav highlight can glide at full strength instead
  * of hiding behind a cross-fading snapshot. The theme fade still fades them. */
-:root:active-view-transition-type(route)::view-transition-old(app-header),
-:root:active-view-transition-type(route)::view-transition-old(bottom-nav) {
+:root:active-view-transition-type(route)::view-transition-old(app-header) {
   display: none;
 }
-:root:active-view-transition-type(route)::view-transition-new(app-header),
-:root:active-view-transition-type(route)::view-transition-new(bottom-nav) {
+:root:active-view-transition-type(route)::view-transition-new(app-header) {
   animation: none;
+}
+/* Same for the tab bar, when both pages show it ("tabs", see router.tsx). When
+ * a page hides it (a transaction's edit form) it fades out or in instead. */
+:root:active-view-transition-type(tabs)::view-transition-old(bottom-nav) {
+  display: none;
+}
+:root:active-view-transition-type(tabs)::view-transition-new(bottom-nav) {
+  animation: none;
+}
+:root:active-view-transition-type(route)::view-transition-old(bottom-nav),
+:root:active-view-transition-type(route)::view-transition-new(bottom-nav) {
+  animation-duration: 150ms;
 }
 
 /* Page changes and the theme switch cross-fade quickly, or not at all when the
