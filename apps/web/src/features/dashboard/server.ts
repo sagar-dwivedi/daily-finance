@@ -9,6 +9,8 @@ import type {
   TransactionResponse,
 } from '@daily-finance/contracts'
 
+import { monthTotals } from './summary'
+
 type DashboardAccount = { id: string; name: string; balance: number }
 
 type DashboardTransaction = {
@@ -93,11 +95,7 @@ export const getDashboard = createServerFn({ method: 'GET' }).handler(
       ...describe(tx, names),
     }))
 
-    const month: DashboardMonth = { label, income: 0, expense: 0 }
-    for (const tx of monthRows) {
-      if (tx.type === 'income') month.income += tx.amount
-      else if (tx.type === 'expense') month.expense += tx.amount
-    }
+    const month: DashboardMonth = { label, ...monthTotals(monthRows) }
 
     return {
       accounts,

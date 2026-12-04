@@ -3,6 +3,7 @@ import { createServerFn } from '@tanstack/react-start'
 import { ApiError, apiDelete, apiGet, apiPatch, apiPost } from '#/lib/api'
 import { dayAfter, dayStart, todayInput } from '#/lib/dates'
 import { noStore } from '#/lib/no-store'
+import { paginate } from '#/lib/paginate'
 import {
   kindOf,
   optionalDay,
@@ -114,14 +115,16 @@ export const getTransactionsPage = createServerFn({ method: 'GET' })
     const matches = transactions.filter(
       (tx) => !data.type || tx.type === data.type,
     )
-    const pageCount = Math.max(1, Math.ceil(matches.length / PAGE_SIZE))
-    const page = Math.min(data.page ?? 1, pageCount)
-    const start = (page - 1) * PAGE_SIZE
+    const { items, page, pageCount } = paginate(
+      matches,
+      data.page ?? 1,
+      PAGE_SIZE,
+    )
     return {
       list: {
-        rows: matches
-          .slice(start, start + PAGE_SIZE)
-          .map((tx) => toRow(tx, names.accountNames, names.categoryNames)),
+        rows: items.map((tx) =>
+          toRow(tx, names.accountNames, names.categoryNames),
+        ),
         total: matches.length,
         page,
         pageCount,
