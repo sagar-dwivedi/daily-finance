@@ -32,8 +32,8 @@ import type {
   FormOptions,
   NewTransaction,
   TransactionDraft,
-  TransactionPage,
   TransactionSearch,
+  TransactionsData,
 } from './types'
 
 const ID_MAX = 200
@@ -83,7 +83,7 @@ export const getFormOptions = createServerFn({ method: 'GET' }).handler(
 )
 
 /** Transactions matching the filters, newest first. `to` is inclusive. */
-export const listTransactions = createServerFn({ method: 'GET' })
+export const getTransactionsPage = createServerFn({ method: 'GET' })
   .validator((input: unknown): TransactionSearch => {
     const data = record(input)
     return {
@@ -96,7 +96,7 @@ export const listTransactions = createServerFn({ method: 'GET' })
       page: pageNumber(data.page),
     }
   })
-  .handler(async ({ data }): Promise<TransactionPage> => {
+  .handler(async ({ data }): Promise<TransactionsData> => {
     noStore()
     const params = new URLSearchParams()
     if (data.from) params.set('from', dayStart(data.from))
@@ -118,12 +118,15 @@ export const listTransactions = createServerFn({ method: 'GET' })
     const page = Math.min(data.page ?? 1, pageCount)
     const start = (page - 1) * PAGE_SIZE
     return {
-      rows: matches
-        .slice(start, start + PAGE_SIZE)
-        .map((tx) => toRow(tx, names.accountNames, names.categoryNames)),
-      total: matches.length,
-      page,
-      pageCount,
+      list: {
+        rows: matches
+          .slice(start, start + PAGE_SIZE)
+          .map((tx) => toRow(tx, names.accountNames, names.categoryNames)),
+        total: matches.length,
+        page,
+        pageCount,
+      },
+      options: toFormOptions(todayInput(), names.accounts, names.categories),
     }
   })
 

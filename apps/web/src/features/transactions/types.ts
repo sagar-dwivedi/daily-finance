@@ -21,6 +21,9 @@ export type TransactionPage = {
   pageCount: number
 }
 
+/** Everything the transactions screen loads in one round trip. */
+export type TransactionsData = { list: TransactionPage; options: FormOptions }
+
 export type TransactionRow = {
   id: string
   kind: TxKind

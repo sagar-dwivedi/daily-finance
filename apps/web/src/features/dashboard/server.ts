@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start'
 
 import { apiGet } from '#/lib/api'
-import { formatDate, isOnOrAfter, monthStart } from '#/lib/dates'
+import { formatDate, monthStart } from '#/lib/dates'
 import { noStore } from '#/lib/no-store'
 import type {
   AccountBalanceResponse,
@@ -57,7 +57,8 @@ export const getDashboard = createServerFn({ method: 'GET' }).handler(
     const active = all.filter((account) => !account.archived)
     const names = new Map(all.map((a) => [a.id, a.name] as const))
 
-    const [balances, transactions] = await Promise.all([
+    const { start, label } = monthStart()
+    const [balances, monthRows] = await Promise.all([
       Promise.all(
         active.map(async (account) => {
           const { balance } = await apiGet<AccountBalanceResponse>(
@@ -66,8 +67,16 @@ export const getDashboard = createServerFn({ method: 'GET' }).handler(
           return [account.id, balance] as const
         }),
       ),
-      apiGet<TransactionResponse[]>('/transactions'),
+      apiGet<TransactionResponse[]>(
+        `/transactions?from=${encodeURIComponent(start)}`,
+      ),
     ])
+    // Early in a month there may be too few rows to fill "recent"; only then
+    // look further back.
+    const latest =
+      monthRows.length >= RECENT_LIMIT
+        ? monthRows
+        : await apiGet<TransactionResponse[]>('/transactions')
 
     const balanceById = new Map(balances)
     const accounts = active.map((account) => ({
@@ -76,7 +85,7 @@ export const getDashboard = createServerFn({ method: 'GET' }).handler(
       balance: balanceById.get(account.id) ?? 0,
     }))
 
-    const recent = transactions.slice(0, RECENT_LIMIT).map((tx) => ({
+    const recent = latest.slice(0, RECENT_LIMIT).map((tx) => ({
       id: tx.id,
       kind: tx.type,
       date: formatDate(tx.occurredAt),
@@ -84,10 +93,8 @@ export const getDashboard = createServerFn({ method: 'GET' }).handler(
       ...describe(tx, names),
     }))
 
-    const { start, label } = monthStart()
     const month: DashboardMonth = { label, income: 0, expense: 0 }
-    for (const tx of transactions) {
-      if (!isOnOrAfter(tx.occurredAt, start)) continue
+    for (const tx of monthRows) {
       if (tx.type === 'income') month.income += tx.amount
       else if (tx.type === 'expense') month.expense += tx.amount
     }

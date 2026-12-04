@@ -3,10 +3,7 @@ import {
   type ErrorComponentProps,
 } from '@tanstack/react-router'
 
-import {
-  getFormOptions,
-  listTransactions,
-} from '#/features/transactions/server'
+import { getTransactionsPage } from '#/features/transactions/server'
 import { TransactionsView } from '#/features/transactions/TransactionsView'
 import type { TransactionSearch, TxKind } from '#/features/transactions/types'
 import { NO_STORE } from '#/lib/no-store'
@@ -40,13 +37,7 @@ export const Route = createFileRoute('/transactions/')({
     }
   },
   loaderDeps: ({ search }) => search,
-  loader: async ({ deps }) => {
-    const [list, options] = await Promise.all([
-      listTransactions({ data: deps }),
-      getFormOptions(),
-    ])
-    return { list, options }
-  },
+  loader: ({ deps }) => getTransactionsPage({ data: deps }),
   head: () => ({ meta: [{ title: 'Transactions · Daily Finance' }] }),
   headers: () => ({ 'Cache-Control': NO_STORE }),
   component: TransactionsPage,

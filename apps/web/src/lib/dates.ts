@@ -50,13 +50,3 @@ export function monthStart(): { start: string; label: string } {
     label: first.toLocaleString('en-IN', { month: 'long', year: 'numeric' }),
   }
 }
-
-/** Whether an instant is at or after a boundary instant. */
-export function isOnOrAfter(instant: string, boundary: string): boolean {
-  return (
-    Temporal.Instant.compare(
-      Temporal.Instant.from(instant),
-      Temporal.Instant.from(boundary),
-    ) >= 0
-  )
-}
