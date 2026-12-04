@@ -17,12 +17,14 @@ import {
   SegmentedControlIndicator,
   SegmentedControlItem,
 } from '@ui-sdk/react/segmented-control'
-import { toast } from '@ui-sdk/react/toast'
 import { type SyntheticEvent, useState } from 'react'
 
 import { PageHeader } from '#/components/layout/PageHeader'
 import { EmptyState } from '#/components/ui/EmptyState'
 import { Panel } from '#/components/ui/Panel'
+import { newCategoryDialog } from '#/lib/create-dialogs'
+import { notify } from '#/lib/notify'
+import { sheetFocus } from '#/lib/sheet-focus'
 
 import {
   archiveCategory,
@@ -94,13 +96,13 @@ function CategoryItem({ category }: Readonly<{ category: CategoryRow }>) {
     return change(archiving)
       .then(() =>
         archiving
-          ? toast.success('Category archived', {
+          ? notify('Category archived', {
               action: {
                 label: 'Undo',
                 onAction: () => void change(false).catch(fail),
               },
             })
-          : toast.success('Category restored'),
+          : notify('Category restored'),
       )
       .catch(fail)
   }
@@ -134,21 +136,27 @@ function CategoryItem({ category }: Readonly<{ category: CategoryRow }>) {
 }
 
 function NewCategoryDialog() {
-  const [open, setOpen] = useState(false)
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger render={<Button data-variant="solid" />}>
+    <Dialog presentation="auto" controller={newCategoryDialog}>
+      {/* On a phone the tab bar's round button opens this instead. */}
+      <DialogTrigger
+        className="max-md:hidden"
+        render={<Button data-variant="solid" />}
+      >
         New category
       </DialogTrigger>
       <DialogBackdrop />
-      <DialogContent>
+      <DialogContent
+        initialFocus={sheetFocus()}
+        className="gap-3 p-5 pb-[calc(env(safe-area-inset-bottom)+1.25rem)]"
+      >
         <div className="flex flex-col gap-1">
           <DialogTitle>New category</DialogTitle>
           <DialogDescription>
             Group income or spending, such as Salary or Groceries.
           </DialogDescription>
         </div>
-        <CategoryForm onCreated={() => setOpen(false)} />
+        <CategoryForm onCreated={() => newCategoryDialog.close()} />
       </DialogContent>
     </Dialog>
   )
@@ -166,16 +174,17 @@ function CategoryForm({ onCreated }: Readonly<{ onCreated: () => void }>) {
     setError(null)
     try {
       await create({ data: { name, type } })
-      await router.invalidate({ sync: true })
-      toast.success('Category created')
+      // Close first, so the sheet slides away on its own, then refresh behind it.
       onCreated()
+      await router.invalidate({ sync: true })
+      notify('Category created')
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong')
     }
   }
 
   return (
-    <form onSubmit={submit} className="mt-5 flex flex-col gap-5">
+    <form onSubmit={submit} className="touch-form flex flex-col gap-4">
       <Field name="type">
         <FieldLabel>Type</FieldLabel>
         <SegmentedControl
@@ -206,9 +215,11 @@ function CategoryForm({ onCreated }: Readonly<{ onCreated: () => void }>) {
           {error}
         </p>
       ) : null}
-      <div className="flex justify-end gap-2">
-        <DialogClose type="button">Cancel</DialogClose>
-        <Button type="submit" data-variant="solid">
+      <div className="flex justify-end gap-2 max-sm:flex-col-reverse">
+        <DialogClose type="button" className="max-sm:h-11">
+          Cancel
+        </DialogClose>
+        <Button type="submit" data-variant="solid" className="max-sm:h-11">
           Create category
         </Button>
       </div>

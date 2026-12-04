@@ -21,7 +21,10 @@ export const Route = createRootRoute({
       { charSet: 'utf-8' },
       {
         name: 'viewport',
-        content: 'width=device-width, initial-scale=1, viewport-fit=cover',
+        // resizes-content: the keyboard shrinks the page itself, so a bottom
+        // sheet rides above it instead of being pushed around by a scroll.
+        content:
+          'width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content',
       },
       { title: 'Daily Finance' },
       // Tints the phone's status bar and address bar (the dark tag is in the

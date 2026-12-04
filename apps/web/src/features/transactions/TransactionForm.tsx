@@ -1,15 +1,16 @@
 import { Link, useNavigate, useRouter } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
-import {
-  AlertDialog,
-  AlertDialogClose,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@ui-sdk/react/alert-dialog'
 import { Button } from '@ui-sdk/react/button'
 import { DateInput } from '@ui-sdk/react/date-input'
+import {
+  Dialog,
+  DialogBackdrop,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from '@ui-sdk/react/dialog'
 import {
   Field,
   FieldDescription,
@@ -29,7 +30,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@ui-sdk/react/select'
-import { toast } from '@ui-sdk/react/toast'
 import { type SyntheticEvent, useEffect, useRef, useState } from 'react'
 
 import { AmountInput } from '#/components/form/AmountInput'
@@ -37,6 +37,7 @@ import { PageHeader } from '#/components/layout/PageHeader'
 import { shiftDay } from '#/lib/day'
 import { LOCALE } from '#/lib/format'
 import { parseRupees } from '#/lib/money'
+import { notify } from '#/lib/notify'
 
 import {
   createTransaction,
@@ -134,9 +135,7 @@ export function TransactionForm(props: Props) {
       }
       // Balances on the dashboard and the list both come from loaders.
       await router.invalidate({ sync: true })
-      toast.success(
-        props.mode === 'create' ? 'Transaction recorded' : 'Changes saved',
-      )
+      notify(props.mode === 'create' ? 'Transaction recorded' : 'Changes saved')
       if (again) {
         // Keep type, date and account: entries usually come in batches.
         set({ amount: '', description: '' })
@@ -162,7 +161,7 @@ export function TransactionForm(props: Props) {
     try {
       await remove({ data: { id: initial.id } })
       await router.invalidate({ sync: true })
-      toast.success('Transaction deleted')
+      notify('Transaction deleted')
       await navigate({ to: '/transactions', replace: true })
     } catch (err) {
       setError(messageOf(err))
@@ -315,25 +314,37 @@ export function TransactionForm(props: Props) {
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-20 max-sm:flex-nowrap max-sm:border-t max-sm:border-line max-sm:bg-surface/95 max-sm:px-4 max-sm:pt-3 max-sm:pb-[calc(env(safe-area-inset-bottom)+0.75rem)] max-sm:backdrop-blur">
           {props.mode === 'edit' && !locked ? (
-            <AlertDialog>
-              <AlertDialogTrigger className="max-sm:h-11">
-                Delete
-              </AlertDialogTrigger>
-              <AlertDialogContent>
-                <AlertDialogTitle>Delete this transaction?</AlertDialogTitle>
-                <AlertDialogDescription>
-                  It stops counting toward balances. You can't undo this here.
-                </AlertDialogDescription>
-                <AlertDialogClose>Keep it</AlertDialogClose>
-                <AlertDialogClose
-                  data-variant="destructive"
-                  value="confirm"
-                  onClick={() => void destroy()}
+            <Dialog presentation="auto">
+              <DialogTrigger className="max-sm:h-11">Delete</DialogTrigger>
+              <DialogBackdrop />
+              <DialogContent className="items-center pb-[calc(env(safe-area-inset-bottom)+1.5rem)] text-center">
+                <span
+                  aria-hidden="true"
+                  className="grid size-12 place-items-center rounded-full bg-danger-soft text-danger"
                 >
-                  Delete
-                </AlertDialogClose>
-              </AlertDialogContent>
-            </AlertDialog>
+                  <TrashIcon />
+                </span>
+                <div className="flex flex-col gap-1">
+                  <DialogTitle className="text-lg">
+                    Delete this transaction?
+                  </DialogTitle>
+                  <DialogDescription>
+                    It stops counting toward balances. You can't undo this here.
+                  </DialogDescription>
+                </div>
+                <div className="flex w-full flex-col gap-2">
+                  <DialogClose
+                    data-variant="destructive"
+                    value="confirm"
+                    className="h-11"
+                    onClick={() => void destroy()}
+                  >
+                    Delete
+                  </DialogClose>
+                  <DialogClose className="h-11">Keep it</DialogClose>
+                </div>
+              </DialogContent>
+            </Dialog>
           ) : null}
 
           <div className="ml-auto flex items-center gap-2 max-sm:flex-1">
@@ -464,4 +475,21 @@ function isKind(value: string): value is TxKind {
 
 function messageOf(error: unknown): string {
   return error instanceof Error ? error.message : 'Something went wrong'
+}
+
+function TrashIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-5"
+    >
+      <path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1l1-12M9 7V4h6v3" />
+    </svg>
+  )
 }

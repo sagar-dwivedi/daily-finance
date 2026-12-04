@@ -2,6 +2,8 @@ import { Link, useRouterState } from '@tanstack/react-router'
 import { Button } from '@ui-sdk/react/button'
 import { type ReactNode, useEffect, useState } from 'react'
 
+import { newAccountDialog, newCategoryDialog } from '#/lib/create-dialogs'
+
 import { isCurrentPage, PAGES } from './nav'
 
 type Page = (typeof PAGES)[number]
@@ -41,6 +43,24 @@ const ICONS: Record<Page['to'], ReactNode> = {
     </svg>
   ),
 }
+
+/**
+ * What the round button does on pages with their own "new" action; elsewhere it
+ * starts a transaction. The page's header button is hidden on a phone, so this
+ * is the one place to reach it.
+ */
+const PAGE_ACTIONS: Record<string, { label: string; open: () => void }> = {
+  '/accounts': {
+    label: 'New account',
+    open: () => void newAccountDialog.open(),
+  },
+  '/categories': {
+    label: 'New category',
+    open: () => void newCategoryDialog.open(),
+  },
+}
+
+const FAB = `pointer-events-auto size-15.5 shrink-0 rounded-full px-0 text-3xl shadow-lg transition-[scale] duration-150 active:scale-90 touch-manipulation [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none`
 
 /** No tap flash and no double-tap delay; motion off when the user asks for less. */
 const TOUCH =
@@ -134,6 +154,7 @@ export function BottomNav() {
   const hereIcon = ICONS[PAGES[Math.max(current, 0)]?.to ?? '/']
 
   const { compact, expand } = useNavState()
+  const action = PAGE_ACTIONS[pathname]
   // New and edit are a focused task with their own action bar.
   if (pathname.startsWith('/transactions/')) return null
 
@@ -179,14 +200,26 @@ export function BottomNav() {
             </span>
           </button>
         </div>
-        <Button
-          data-variant="solid"
-          aria-label="New transaction"
-          className={`pointer-events-auto size-15.5 shrink-0 rounded-full px-0 text-3xl shadow-lg transition-[scale] duration-150 active:scale-90 ${TOUCH}`}
-          render={<Link to="/transactions/new" />}
-        >
-          <span aria-hidden="true">+</span>
-        </Button>
+        {action ? (
+          <Button
+            type="button"
+            data-variant="solid"
+            aria-label={action.label}
+            className={FAB}
+            onClick={action.open}
+          >
+            <span aria-hidden="true">+</span>
+          </Button>
+        ) : (
+          <Button
+            data-variant="solid"
+            aria-label="New transaction"
+            className={FAB}
+            render={<Link to="/transactions/new" />}
+          >
+            <span aria-hidden="true">+</span>
+          </Button>
+        )}
       </div>
     </nav>
   )

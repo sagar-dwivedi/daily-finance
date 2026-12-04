@@ -109,7 +109,7 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
         {children}
       </main>
       <BottomNav />
-      <ToastRegion side="bottom" align="end">
+      <ToastRegion side="bottom" align="end" maxVisible={1}>
         {() => (
           <Toast>
             <ToastTitle />
