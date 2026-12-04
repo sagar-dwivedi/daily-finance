@@ -148,7 +148,7 @@ export function TransactionForm(props: Props) {
     <form onSubmit={save} className="mx-auto max-w-xl space-y-6">
       <Link
         to="/transactions"
-        className="inline-block text-sm text-subtle transition-colors hover:text-ink"
+        className="inline-block text-sm text-subtle no-underline transition-colors hover:text-ink"
       >
         ← Transactions
       </Link>
@@ -199,6 +199,7 @@ export function TransactionForm(props: Props) {
         <Field name="date">
           <FieldLabel>Date</FieldLabel>
           <DateInput
+            className="w-full"
             value={draft.date || null}
             onValueChange={(value) => set({ date: value ?? '' })}
             disabled={locked}

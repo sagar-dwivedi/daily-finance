@@ -27,3 +27,8 @@ body {
   outline: 1px solid var(--ui-ring-border);
   outline-offset: 0;
 }
+
+/* ui-sdk underlines every link; a button that renders as one shouldn't be. */
+a[data-slot='button'] {
+  text-decoration: none;
+}

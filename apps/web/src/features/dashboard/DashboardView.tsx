@@ -1,5 +1,12 @@
 import { Link } from '@tanstack/react-router'
 import { Button } from '@ui-sdk/react/button'
+import {
+  Meter,
+  MeterIndicator,
+  MeterLabel,
+  MeterTrack,
+  MeterValue,
+} from '@ui-sdk/react/meter'
 
 import { PageHeader } from '#/components/layout/PageHeader'
 import { Avatar } from '#/components/ui/Avatar'
@@ -10,7 +17,7 @@ import { formatPaise } from '#/lib/format'
 
 import type { DashboardData } from './server'
 
-const LINK = 'text-sm text-subtle transition-colors hover:text-ink'
+const LINK = 'text-sm text-subtle no-underline transition-colors hover:text-ink'
 
 export function DashboardView({ data }: Readonly<{ data: DashboardData }>) {
   const count = data.accounts.length
@@ -25,11 +32,6 @@ export function DashboardView({ data }: Readonly<{ data: DashboardData }>) {
       <PageHeader
         title="Overview"
         description="Your balances and what changed recently."
-        actions={
-          <Button data-variant="solid" render={<Link to="/transactions/new" />}>
-            New transaction
-          </Button>
-        }
       />
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -60,21 +62,14 @@ export function DashboardView({ data }: Readonly<{ data: DashboardData }>) {
             />
           </dl>
           {month.income > 0 ? (
-            <div className="space-y-2 border-t border-line px-5 py-4">
-              <div className="flex justify-between text-xs text-subtle">
-                <span>Spent of income</span>
-                <span className="tabular-nums">{Math.round(spentShare)}%</span>
-              </div>
-              {/* Decorative: the percentage above already states the value. */}
-              <div
-                aria-hidden="true"
-                className="h-1.5 overflow-hidden rounded-full bg-muted"
-              >
-                <div
-                  className="h-full rounded-full bg-brand"
-                  style={{ width: `${spentShare}%` }}
-                />
-              </div>
+            <div className="border-t border-line px-5 py-4">
+              <Meter value={Math.round(spentShare)}>
+                <MeterLabel>Spent of income</MeterLabel>
+                <MeterValue />
+                <MeterTrack>
+                  <MeterIndicator />
+                </MeterTrack>
+              </Meter>
             </div>
           ) : null}
         </Panel>
@@ -109,7 +104,7 @@ export function DashboardView({ data }: Readonly<{ data: DashboardData }>) {
                     <Link
                       to="/transactions/$id"
                       params={{ id: tx.id }}
-                      className="block transition-colors hover:bg-muted/60"
+                      className="block no-underline transition-colors hover:bg-muted/60"
                     >
                       <TransactionLine
                         title={tx.title}
@@ -152,7 +147,7 @@ export function DashboardView({ data }: Readonly<{ data: DashboardData }>) {
                   <Link
                     to="/transactions"
                     search={{ accountId: account.id }}
-                    className="flex items-center gap-3 px-5 py-3.5 transition-colors hover:bg-muted/60"
+                    className="flex items-center gap-3 px-5 py-3.5 no-underline transition-colors hover:bg-muted/60"
                   >
                     <Avatar name={account.name} />
                     <p className="min-w-0 flex-1 truncate text-sm font-medium">

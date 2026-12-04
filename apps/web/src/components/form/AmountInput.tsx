@@ -16,7 +16,7 @@ export function AmountInput(props: ComponentProps<typeof NumberInput>) {
     <NumberInput step={0.01} {...props}>
       <NumberInputGroup className="w-full">
         <NumberInputDecrement aria-label="Decrease" />
-        <NumberInputControl className="min-w-0 flex-1" />
+        <NumberInputControl className="min-w-0 flex-1" placeholder="0.00" />
         <NumberInputIncrement aria-label="Increase" />
       </NumberInputGroup>
     </NumberInput>

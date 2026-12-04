@@ -1,5 +1,7 @@
 import { formatPaise } from '#/lib/format'
 
+import { TruncatedText } from './TruncatedText'
+
 type Kind = 'income' | 'expense' | 'transfer'
 
 const SIGN: Record<Kind, string> = { income: '+', expense: '−', transfer: '' }
@@ -31,7 +33,7 @@ export function TransactionLine({
   return (
     <div className="flex items-center gap-4 px-5 py-3.5">
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">{title}</p>
+        <TruncatedText text={title} className="text-sm font-medium" />
         <p
           className={`truncate text-xs text-subtle ${account ? 'md:hidden' : ''}`}
         >

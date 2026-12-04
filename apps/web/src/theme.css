@@ -68,3 +68,11 @@ body {
 @utility section-label {
   @apply text-xs font-medium tracking-wide text-subtle uppercase;
 }
+
+/* The theme menu sets data-color-scheme on <html>; "system" keeps light dark. */
+:root[data-color-scheme='light'] {
+  color-scheme: light;
+}
+:root[data-color-scheme='dark'] {
+  color-scheme: dark;
+}

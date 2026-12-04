@@ -7,9 +7,11 @@ import {
   createRootRoute,
 } from '@tanstack/react-router'
 import { TanStackRouterDevtoolsPanel } from '@tanstack/react-router-devtools'
+import { Preferences } from '@ui-sdk/react/preferences'
 import type { ReactNode } from 'react'
 
 import { AppShell } from '#/components/layout/AppShell'
+import { colorScheme } from '#/lib/color-scheme'
 
 import appCss from '../styles.css?url'
 
@@ -40,12 +42,12 @@ function RootComponent() {
 
 function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
       <head>
         <HeadContent />
       </head>
       <body>
-        {children}
+        <Preferences preferences={[colorScheme]}>{children}</Preferences>
         <TanStackDevtools
           config={{ position: 'bottom-right' }}
           plugins={[

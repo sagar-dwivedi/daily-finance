@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useRouterState } from '@tanstack/react-router'
 import { Button } from '@ui-sdk/react/button'
 import {
   NavigationMenu,
@@ -6,6 +6,7 @@ import {
   NavigationMenuLink,
   NavigationMenuList,
 } from '@ui-sdk/react/navigation-menu'
+import { Separator } from '@ui-sdk/react/separator'
 import {
   Toast,
   ToastDescription,
@@ -14,11 +15,18 @@ import {
 } from '@ui-sdk/react/toast'
 import type { ReactNode } from 'react'
 
+import { CommandPalette } from './CommandPalette'
+import { ThemeMenu } from './ThemeMenu'
+
 /** Router links get data-status="active" on the current page; style from that. */
 const NAV_LINK =
   'rounded-md px-3 py-1.5 text-sm font-medium text-subtle transition-colors hover:text-ink data-[status=active]:bg-muted data-[status=active]:text-ink'
 
 export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
+  // The button would point at the page you are already on.
+  const onNewTransaction = useRouterState({
+    select: (state) => state.location.pathname === '/transactions/new',
+  })
   return (
     <div className="min-h-screen bg-canvas text-ink">
       <a
@@ -31,7 +39,7 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
         <div className="mx-auto flex h-14 max-w-[1600px] items-center gap-4 px-4 sm:gap-6 sm:px-6 lg:px-10">
           <Link
             to="/"
-            className="flex items-center gap-2.5 text-sm font-semibold tracking-tight"
+            className="flex items-center gap-2.5 text-sm font-semibold tracking-tight no-underline"
           >
             <span
               aria-hidden="true"
@@ -41,6 +49,7 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
             </span>
             <span className="max-sm:sr-only">Daily Finance</span>
           </Link>
+          <Separator orientation="vertical" className="h-5 self-center" />
           <NavigationMenu aria-label="Main" className="min-w-0 overflow-x-auto">
             <NavigationMenuList className="gap-1">
               <NavigationMenuItem>
@@ -77,14 +86,19 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
               </NavigationMenuItem>
             </NavigationMenuList>
           </NavigationMenu>
-          <Button
-            data-variant="solid"
-            className="ml-auto shrink-0"
-            render={<Link to="/transactions/new" />}
-          >
-            <span className="sm:hidden">New</span>
-            <span className="hidden sm:inline">New transaction</span>
-          </Button>
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            <CommandPalette />
+            <ThemeMenu />
+            {onNewTransaction ? null : (
+              <Button
+                data-variant="solid"
+                render={<Link to="/transactions/new" />}
+              >
+                <span className="sm:hidden">New</span>
+                <span className="hidden sm:inline">New transaction</span>
+              </Button>
+            )}
+          </div>
         </div>
       </header>
       <main

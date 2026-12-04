@@ -69,11 +69,6 @@ export function TransactionsView({
       <PageHeader
         title="Transactions"
         description={`${list.total} ${list.total === 1 ? 'transaction' : 'transactions'}`}
-        actions={
-          <Button data-variant="solid" render={<Link to="/transactions/new" />}>
-            New transaction
-          </Button>
-        }
       />
 
       <Tabs
@@ -93,6 +88,7 @@ export function TransactionsView({
         <Field name="from">
           <FieldLabel>From</FieldLabel>
           <DateInput
+            className="w-full"
             value={filters.from ?? null}
             onValueChange={(value) => update({ from: value ?? undefined })}
           />
@@ -100,6 +96,7 @@ export function TransactionsView({
         <Field name="to">
           <FieldLabel>To</FieldLabel>
           <DateInput
+            className="w-full"
             value={filters.to ?? null}
             onValueChange={(value) => update({ to: value ?? undefined })}
           />
@@ -159,7 +156,19 @@ export function TransactionsView({
       ) : null}
 
       {list.total === 0 ? (
-        <EmptyState>No transactions match these filters.</EmptyState>
+        <EmptyState
+          action={
+            active ? undefined : (
+              <Button render={<Link to="/transactions/new" />}>
+                Record a transaction
+              </Button>
+            )
+          }
+        >
+          {active
+            ? 'No transactions match these filters.'
+            : 'No transactions yet.'}
+        </EmptyState>
       ) : (
         <div className="space-y-4">
           {groupByDate(list.rows).map((group) => (
@@ -173,7 +182,7 @@ export function TransactionsView({
                     <Link
                       to="/transactions/$id"
                       params={{ id: row.id }}
-                      className="block transition-colors hover:bg-muted/60"
+                      className="block no-underline transition-colors hover:bg-muted/60"
                     >
                       <TransactionLine
                         title={row.title}

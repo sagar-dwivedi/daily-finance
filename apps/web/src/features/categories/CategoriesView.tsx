@@ -101,7 +101,7 @@ function CategoryItem({ category }: Readonly<{ category: CategoryRow }>) {
         <Link
           to="/transactions"
           search={{ categoryId: category.id }}
-          className={`block truncate text-sm font-medium hover:underline ${
+          className={`block truncate text-sm font-medium no-underline hover:underline ${
             category.archived ? 'text-subtle' : ''
           }`}
         >
