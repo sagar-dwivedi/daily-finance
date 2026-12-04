@@ -23,7 +23,7 @@
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
     "temporal-spec": "^1.0.1",
-    "tsrs": "^7.1.0-beta.tsrs8",
+    "tsrs": "^7.1.0-beta.tsrs9",
     "typescript": "^7.0.2"
   }
 }
