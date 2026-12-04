@@ -39,20 +39,20 @@ export function DashboardView({ data }: Readonly<{ data: DashboardData }>) {
         description="Your balances and what changed recently."
       />
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <section className="flex flex-col justify-between panel p-6 lg:col-span-2">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
+        <section className="flex flex-col justify-between panel p-5 sm:p-6 lg:col-span-2">
           <p className="section-label">Total balance</p>
           <div>
-            <p className="mt-6 text-5xl font-semibold tracking-tight tabular-nums">
+            <p className="mt-4 text-4xl font-semibold tracking-tight tabular-nums sm:mt-6 sm:text-5xl">
               {formatPaise(data.totalBalance)}
             </p>
             <p className="mt-2 text-sm text-subtle">
               Across {count} {count === 1 ? 'account' : 'accounts'}
             </p>
-            <p className="mt-6 mb-2 section-label">Quick add</p>
+            <p className="mt-5 mb-2 section-label sm:mt-6">Quick add</p>
             <div className="grid grid-cols-3 gap-2 sm:max-w-md">
               <Button
-                className="w-full"
+                className="h-11 w-full sm:h-auto"
                 render={
                   <Link to="/transactions/new" search={{ type: 'income' }} />
                 }
@@ -60,7 +60,7 @@ export function DashboardView({ data }: Readonly<{ data: DashboardData }>) {
                 Income
               </Button>
               <Button
-                className="w-full"
+                className="h-11 w-full sm:h-auto"
                 render={
                   <Link to="/transactions/new" search={{ type: 'expense' }} />
                 }
@@ -68,7 +68,7 @@ export function DashboardView({ data }: Readonly<{ data: DashboardData }>) {
                 Expense
               </Button>
               <Button
-                className="w-full"
+                className="h-11 w-full sm:h-auto"
                 render={
                   <Link to="/transactions/new" search={{ type: 'transfer' }} />
                 }
@@ -97,7 +97,7 @@ export function DashboardView({ data }: Readonly<{ data: DashboardData }>) {
             />
           </dl>
           {month.income > 0 ? (
-            <div className="border-t border-line px-5 py-4">
+            <div className="border-t border-line px-4 py-4 sm:px-5">
               <Meter value={Math.round(spentShare)}>
                 <MeterLabel>Spent of income</MeterLabel>
                 <MeterValue />
@@ -110,7 +110,7 @@ export function DashboardView({ data }: Readonly<{ data: DashboardData }>) {
         </Panel>
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-4 sm:gap-6 lg:grid-cols-3">
         <div className="lg:col-span-2">
           <Panel
             title="Recent transactions"
@@ -139,7 +139,7 @@ export function DashboardView({ data }: Readonly<{ data: DashboardData }>) {
                     <Link
                       to="/transactions/$id"
                       params={{ id: tx.id }}
-                      className="block no-underline transition-colors hover:bg-muted/60"
+                      className="block no-underline transition-colors hover:bg-muted/60 active:bg-muted"
                     >
                       <TransactionLine
                         title={tx.title}
@@ -182,7 +182,7 @@ export function DashboardView({ data }: Readonly<{ data: DashboardData }>) {
                   <Link
                     to="/transactions"
                     search={{ accountId: account.id }}
-                    className="flex items-center gap-3 px-5 py-3.5 no-underline transition-colors hover:bg-muted/60"
+                    className="flex items-center gap-3 px-4 py-3 no-underline transition-colors hover:bg-muted/60 active:bg-muted sm:px-5 sm:py-3.5"
                   >
                     <Avatar name={account.name} />
                     <p className="min-w-0 flex-1 truncate text-sm font-medium">
@@ -208,7 +208,7 @@ function Stat({
   tone,
 }: Readonly<{ label: string; value: string; tone?: string }>) {
   return (
-    <div className="flex items-center justify-between px-5 py-3.5">
+    <div className="flex items-center justify-between px-4 py-3 sm:px-5 sm:py-3.5">
       <dt className="text-subtle">{label}</dt>
       <dd className={`font-medium tabular-nums ${tone ?? ''}`}>{value}</dd>
     </div>

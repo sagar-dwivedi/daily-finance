@@ -8,7 +8,7 @@ export function Panel({
 }: Readonly<{ title: string; action?: ReactNode; children: ReactNode }>) {
   return (
     <section className="overflow-hidden panel">
-      <header className="flex items-center justify-between border-b border-line px-5 py-3">
+      <header className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 sm:px-5">
         <h2 className="section-label">{title}</h2>
         {action}
       </header>
