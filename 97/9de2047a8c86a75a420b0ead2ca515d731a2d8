@@ -1,0 +1,103 @@
+apps/web/src/features/dashboard/server.ts
+  s_2d73e153b7daed::t_9e737ff3a46e5d 4,23-24,28-29,87-94,98
+apps/web/src/routes/transactions/index.tsx
+  s_2d73e153b7daed::t_e3ef86c5281257 49
+apps/web/src/components/form/AmountInput.tsx
+  s_2d73e153b7daed::t_a5a61684d1d24b 1-24
+apps/web/src/routes/__root.tsx
+  s_2d73e153b7daed::t_6e4f075123a7b9 4
+  s_2d73e153b7daed::t_23b010c612f937 72-73,77
+apps/web/src/lib/dates.ts
+  s_2d73e153b7daed::t_02c63b10f2fa10 44-62
+apps/web/src/routes/index.tsx
+  s_2d73e153b7daed::t_e3ef86c5281257 9
+apps/web/src/components/ui/TransactionLine.tsx
+  s_2d73e153b7daed::t_6ef21ed86a63c0 12-15,19,26,35-39,41-44,46-54,56
+  s_2d73e153b7daed::t_b3d260f0c7fdc3 20,23-25,27-30,32-33,45,55,57
+  s_2d73e153b7daed::t_395b53763d418e 1-11,16-18,21-22,31,34,40,58-63
+apps/web/src/features/transactions/TransactionsView.tsx
+  s_2d73e153b7daed::t_86717759e0b6cb 25-26,159,167
+  s_2d73e153b7daed::t_4e43b818020fa1 169-170,173-185,187-195,197,240-249
+  s_2d73e153b7daed::t_9d4efbcfc70caa 171-172
+  s_2d73e153b7daed::t_5724acd1972f7c 97
+  s_2d73e153b7daed::t_6ef21ed86a63c0 186
+  s_2d73e153b7daed::t_34f59f7fd15aaa 250
+apps/web/package.json
+  s_2d73e153b7daed::t_86d634c840c8a8 16
+apps/web/src/theme.css
+  s_2d73e153b7daed::t_e405d872ed4f95 2-5,9,12-20,23-24,26,32-35,40-44,61-70
+  s_2d73e153b7daed::t_13a0ea2b25a453 21-22
+apps/web/src/features/dashboard/DashboardView.tsx
+  s_2d73e153b7daed::t_9d4efbcfc70caa 50-54
+  s_2d73e153b7daed::t_d02d2ece8cf558 19-22,62-67,69,71,73-79,109-120,140-142,151-164
+  s_2d73e153b7daed::t_3e1e006473cf58 95-103,138-139,143-146
+  s_2d73e153b7daed::t_d7fa54d219f2e2 6,8,11,16,92,126
+  s_2d73e153b7daed::t_506f056aadda63 68,70
+  s_2d73e153b7daed::t_e2d3086b0b4d28 5,7,13,17-18,24,35,37-49,55-61,80-91,93-94,104-108,121-125,128-137,147-150,165-170,175-179,181-183
+  s_2d73e153b7daed::t_fbdc34331ba9d7 12
+  s_2d73e153b7daed::t_1365a7e8397d86 36
+  s_2d73e153b7daed::t_127d7af3e8a4d1 184
+apps/web/src/components/ui/EmptyState.tsx
+  s_2d73e153b7daed::t_1a2c17133b8bda 1-2,8,13-14
+  s_2d73e153b7daed::t_3e1e006473cf58 3-7,9-12
+apps/web/src/components/ui/Panel.tsx
+  s_2d73e153b7daed::t_a096627733d21f 1-9,11-18
+  s_2d73e153b7daed::t_9d4efbcfc70caa 10
+apps/web/src/components/layout/PageHeader.tsx
+  s_2d73e153b7daed::t_5724acd1972f7c 21-23
+  s_2d73e153b7daed::t_609c4c8cb5e52e 14
+apps/web/src/router.tsx
+  s_2d73e153b7daed::t_3e1e006473cf58 3,13-15
+  s_2d73e153b7daed::t_dfe204d9193c54 18-21
+apps/web/src/features/transactions/TransactionForm.tsx
+  s_2d73e153b7daed::t_11539e414c39e1 139-144
+  s_2d73e153b7daed::t_9e03b3ff5ecade 1
+  s_2d73e153b7daed::t_b04b41efa1303a 278-293
+  s_2d73e153b7daed::t_fb3ed7a53d9bc4 149-154,156-174,176-183,186-193,195,197-242,244,246-247,249-253,255-276,294
+  s_2d73e153b7daed::t_5f6a5ca85de595 35
+apps/web/src/lib/dates.test.ts
+  s_2d73e153b7daed::t_02c63b10f2fa10 1-19
+apps/web/src/components/layout/AppShell.tsx
+  s_2d73e153b7daed::t_b8aaabb1513a94 24-29,31,42-43
+  s_2d73e153b7daed::t_a9489de211d3c7 2
+  s_2d73e153b7daed::t_6ef21ed86a63c0 87-88
+  s_2d73e153b7daed::t_a7dd7a7c944977 73-80,83-86
+  s_2d73e153b7daed::t_7b88dbe33f5d9d 17-20,30,32-41,46,49,52,56-59,64-67
+apps/web/src/components/layout/PagePending.tsx
+  s_2d73e153b7daed::t_3e1e006473cf58 1-14
+apps/web/src/features/accounts/AccountsView.tsx
+  s_2d73e153b7daed::t_5724acd1972f7c 26,43,51,53,55,62-65
+  s_2d73e153b7daed::t_20c35b81173bb1 23
+  s_2d73e153b7daed::t_9d4efbcfc70caa 25,105-121,123-128
+  s_2d73e153b7daed::t_a860756a353ffd 73,104
+  s_2d73e153b7daed::t_1934cf2e399f3b 204-208
+  s_2d73e153b7daed::t_68e065b5c94bad 203
+  s_2d73e153b7daed::t_d6bf72077960bb 146
+  s_2d73e153b7daed::t_5dd239482b7cff 195
+  s_2d73e153b7daed::t_550139f6cc152b 181
+apps/web/src/styles.css
+  s_2d73e153b7daed::t_3a8c67618e2334 20-29
+  s_2d73e153b7daed::t_3ad7f553f8de3b 4
+apps/web/src/components/ui/Avatar.tsx
+  s_2d73e153b7daed::t_ca7253e3925def 1-11
+apps/web/src/routes/accounts/index.tsx
+  s_2d73e153b7daed::t_e3ef86c5281257 12
+bun.lock
+  s_2d73e153b7daed::t_3f6889f85a2812 33,157-158
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "979de2047a8c86a75a420b0ead2ca515d731a2d8",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
