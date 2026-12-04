@@ -1,0 +1,27 @@
+apps/web/src/router.tsx
+  s_2d73e153b7daed::t_be8cb1ad9257c0 3,20-30
+apps/web/src/components/layout/BottomNav.tsx
+  s_2d73e153b7daed::t_be8cb1ad9257c0 7
+  s_2d73e153b7daed::t_2a71e45f70f27c 154-159,167
+apps/web/src/components/layout/nav.ts
+  s_2d73e153b7daed::t_be8cb1ad9257c0 32-36
+apps/web/src/styles.css
+  s_2d73e153b7daed::t_be8cb1ad9257c0 120,123,126-135,137
+  s_2d73e153b7daed::t_bfc037fb91f1e7 136
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "fc5f37daaf6069c2e912b5c6cfae543a78210471",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
