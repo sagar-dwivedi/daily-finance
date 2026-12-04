@@ -9,9 +9,9 @@ import type {
   TransactionResponse,
 } from '@daily-finance/contracts'
 
-export type DashboardAccount = { id: string; name: string; balance: number }
+type DashboardAccount = { id: string; name: string; balance: number }
 
-export type DashboardTransaction = {
+type DashboardTransaction = {
   id: string
   kind: 'income' | 'expense' | 'transfer'
   title: string
@@ -20,7 +20,7 @@ export type DashboardTransaction = {
   amount: number
 }
 
-export type DashboardMonth = { label: string; income: number; expense: number }
+type DashboardMonth = { label: string; income: number; expense: number }
 
 export type DashboardData = {
   accounts: DashboardAccount[]

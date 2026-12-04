@@ -30,7 +30,7 @@ import {
   SelectValue,
 } from '@ui-sdk/react/select'
 import { toast } from '@ui-sdk/react/toast'
-import { type SyntheticEvent, useState } from 'react'
+import { type SyntheticEvent, useRef, useState } from 'react'
 
 import { AmountInput } from '#/components/form/AmountInput'
 import { PageHeader } from '#/components/layout/PageHeader'
@@ -79,6 +79,8 @@ export function TransactionForm(props: Props) {
   )
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  // Set by the "add another" button just before it submits the form.
+  const addAnother = useRef(false)
 
   const locked = initial?.deleted === true
   const set = (patch: Partial<NewTransaction>) =>
@@ -91,6 +93,8 @@ export function TransactionForm(props: Props) {
 
   async function save(event: SyntheticEvent<HTMLFormElement>) {
     event.preventDefault()
+    const again = addAnother.current
+    addAnother.current = false
     setError(null)
     setSaving(true)
     try {
@@ -112,6 +116,12 @@ export function TransactionForm(props: Props) {
       // Balances on the dashboard and the list both come from loaders.
       await router.invalidate({ sync: true })
       toast(props.mode === 'create' ? 'Transaction recorded' : 'Changes saved')
+      if (again) {
+        // Keep type, date and account: entries usually come in batches.
+        set({ amount: '', description: '' })
+        setSaving(false)
+        return
+      }
       await navigate({ to: '/transactions', replace: true })
     } catch (err) {
       setError(messageOf(err))
@@ -279,6 +289,17 @@ export function TransactionForm(props: Props) {
             <Button onClick={() => void navigate({ to: '/transactions' })}>
               Cancel
             </Button>
+            {props.mode === 'create' ? (
+              <Button
+                type="submit"
+                disabled={saving}
+                onClick={() => {
+                  addAnother.current = true
+                }}
+              >
+                Record & add another
+              </Button>
+            ) : null}
             <Button
               type="submit"
               data-variant="solid"
@@ -370,6 +391,14 @@ function CategoryField({
           ))}
         </SelectContent>
       </Select>
+      {categories.length === 0 ? (
+        <FieldDescription>
+          None yet.{' '}
+          <Link to="/categories" className="underline underline-offset-2">
+            Add one
+          </Link>
+        </FieldDescription>
+      ) : null}
     </Field>
   )
 }

@@ -11,7 +11,7 @@ import { ApplicationError } from '../errors'
 import type { Deps, TransactionFilter } from '../ports'
 import { requireActiveAccount, requireUsableCategory } from './references'
 
-export type RecordTransactionInput = Readonly<{
+type RecordTransactionInput = Readonly<{
   /** Paise, positive. */
   amount: number
   description?: string
@@ -140,7 +140,7 @@ export async function deleteTransaction(
   return removed
 }
 
-export type ListTransactionsInput = Readonly<{
+type ListTransactionsInput = Readonly<{
   accountId?: string
   categoryId?: string
   from?: Temporal.Instant

@@ -1,4 +1,4 @@
-export type DomainErrorCode =
+type DomainErrorCode =
   | 'INVALID_MONEY'
   | 'INVALID_ACCOUNT'
   | 'INVALID_TRANSACTION'

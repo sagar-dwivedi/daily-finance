@@ -39,10 +39,9 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
             >
               ₹
             </span>
-            <span className="hidden sm:inline">Daily Finance</span>
-            <span className="sr-only sm:hidden">Daily Finance</span>
+            <span className="max-sm:sr-only">Daily Finance</span>
           </Link>
-          <NavigationMenu aria-label="Main">
+          <NavigationMenu aria-label="Main" className="min-w-0 overflow-x-auto">
             <NavigationMenuList className="gap-1">
               <NavigationMenuItem>
                 <NavigationMenuLink
@@ -68,11 +67,19 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
                   Accounts
                 </NavigationMenuLink>
               </NavigationMenuItem>
+              <NavigationMenuItem>
+                <NavigationMenuLink
+                  className={NAV_LINK}
+                  render={<Link to="/categories" />}
+                >
+                  Categories
+                </NavigationMenuLink>
+              </NavigationMenuItem>
             </NavigationMenuList>
           </NavigationMenu>
           <Button
             data-variant="solid"
-            className="ml-auto"
+            className="ml-auto shrink-0"
             render={<Link to="/transactions/new" />}
           >
             <span className="sm:hidden">New</span>

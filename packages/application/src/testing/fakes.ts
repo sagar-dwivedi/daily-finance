@@ -4,7 +4,7 @@ import { ApplicationError } from '../errors'
 import type { Clock, Deps, IdGenerator } from '../ports'
 import { createInMemoryRepositories } from './in-memory'
 
-export type TestClock = Clock & { set(instant: Temporal.Instant): void }
+type TestClock = Clock & { set(instant: Temporal.Instant): void }
 
 export function createTestClock(start: string): TestClock {
   let current = Temporal.Instant.from(start)
