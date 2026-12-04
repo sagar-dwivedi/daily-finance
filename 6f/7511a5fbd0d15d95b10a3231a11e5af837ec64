@@ -1,0 +1,43 @@
+apps/web/src/features/dashboard/server.ts
+  s_2d73e153b7daed::t_bf653d24f02b95 12,14,23
+apps/web/src/features/transactions/TransactionForm.tsx
+  s_2d73e153b7daed::t_a57e40c63a6f0c 33,82-83,96-97,119-124,292-302,394-401
+packages/application/src/use-cases/transactions.ts
+  s_2d73e153b7daed::t_bf653d24f02b95 14,143
+packages/domain/src/shared/errors.ts
+  s_2d73e153b7daed::t_bf653d24f02b95 1
+packages/application/src/testing/fakes.ts
+  s_2d73e153b7daed::t_bf653d24f02b95 7
+apps/web/src/features/categories/server.ts
+  s_2d73e153b7daed::t_c2022452fbe29c 1-57
+apps/web/src/components/layout/AppShell.tsx
+  s_2d73e153b7daed::t_bf653d24f02b95 42
+  s_2d73e153b7daed::t_9a1b53a2a6f5d7 44,82
+  s_2d73e153b7daed::t_d043647de8c145 70-77
+packages/contracts/src/common.ts
+  s_2d73e153b7daed::t_bf653d24f02b95 24
+apps/web/src/features/categories/CategoriesView.tsx
+  s_2d73e153b7daed::t_9a1b53a2a6f5d7 1,101-104,112
+  s_2d73e153b7daed::t_dfee4e85101b78 2-56,60-100,105-111,113-207
+  s_2d73e153b7daed::t_9e53dd943ede57 57-59
+apps/web/src/routes/categories/index.tsx
+  s_2d73e153b7daed::t_a75fc22039148f 1-16
+apps/web/src/routeTree.gen.ts
+  s_2d73e153b7daed::t_57dc3bb7c87430 14,29-33,55,63,72,82,90,98,107,127-133,163
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "6f7511a5fbd0d15d95b10a3231a11e5af837ec64",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
