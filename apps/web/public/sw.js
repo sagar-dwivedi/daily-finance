@@ -1,20 +1,35 @@
-// Keeps the app usable when the laptop can't be reached: every page and data
-// read is saved as it is fetched, and shown again if the laptop doesn't answer.
-// Writes are never cached; the app queues those itself (lib/outbox.ts).
+// Keeps the app usable when the laptop can't be reached: pages and data reads
+// are saved as they are fetched and shown again if the laptop doesn't answer.
+// Writes are never touched; the app queues those itself (lib/outbox.ts).
 
-const CACHE = 'daily-finance-v1'
+const PAGES = 'daily-finance-pages-v2'
+const ASSETS = 'daily-finance-assets-v2'
+const LIMITS = { [PAGES]: 80, [ASSETS]: 300 }
+// The form is what you need with no laptop, so it is saved before anything is visited.
+const FORM = '/transactions/new'
 // How long to wait for the laptop before showing the saved copy.
 const PATIENCE = 3000
 
-self.addEventListener('install', () => self.skipWaiting())
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches
+      .open(PAGES)
+      .then((cache) => cache.add(FORM))
+      // Installed with the laptop out of reach: the first visit saves it instead.
+      .catch(() => undefined)
+      .then(() => self.skipWaiting()),
+  )
+})
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) =>
+      .then((names) =>
         Promise.all(
-          keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)),
+          names
+            .filter((name) => !(name in LIMITS))
+            .map((name) => caches.delete(name)),
         ),
       )
       .then(() => self.clients.claim()),
@@ -23,42 +38,68 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const { request } = event
+  if (request.method !== 'GET') return
   const url = new URL(request.url)
-  if (request.method !== 'GET' || url.origin !== self.location.origin) return
-  // Built files have a hash in their name, so a saved copy never goes stale.
+  if (url.origin !== self.location.origin) return
+  // Built files carry a hash in their name, so a saved copy is never stale.
   event.respondWith(
-    url.pathname.startsWith('/assets/')
-      ? cacheFirst(request)
-      : networkFirst(request),
+    url.pathname.startsWith('/assets/') ? assetFor(request) : pageFor(event),
   )
 })
 
-async function cacheFirst(request) {
-  const cache = await caches.open(CACHE)
-  return (await cache.match(request)) ?? save(cache, request, fetch(request))
+async function assetFor(request) {
+  const cache = await caches.open(ASSETS)
+  const saved = await cache.match(request)
+  if (saved) return saved
+  const response = await fetch(request)
+  await keep(ASSETS, request, response)
+  return response
 }
 
-async function networkFirst(request) {
-  const cache = await caches.open(CACHE)
+/** The laptop's answer if it comes in time, otherwise the last copy we saved. */
+async function pageFor(event) {
+  const { request } = event
+  const live = fetch(request)
+  // Even a late answer is saved, so the next visit is fresh. Registered before
+  // the race below so the copy is taken before the page reads the response.
+  event.waitUntil(
+    live
+      .then((response) => keep(PAGES, request, response))
+      .catch(() => undefined),
+  )
   try {
-    const wait = new Promise((_, reject) =>
-      setTimeout(reject, PATIENCE, new Error('slow')),
-    )
-    return await save(cache, request, Promise.race([fetch(request), wait]))
+    return await Promise.race([live, slow()])
   } catch (error) {
+    const cache = await caches.open(PAGES)
     const saved = await cache.match(request)
     if (saved) return saved
-    // A page never visited before: the entry form is the one that matters offline.
+    // A page never visited: show the form rather than a browser error.
     if (request.mode === 'navigate') {
-      const form = await cache.match('/transactions/new')
+      const form = await cache.match(FORM)
       if (form) return form
     }
     throw error
   }
 }
 
-async function save(cache, request, pending) {
-  const response = await pending
-  if (response.ok) await cache.put(request, response.clone())
-  return response
+function slow() {
+  return new Promise((_, reject) =>
+    setTimeout(reject, PATIENCE, new Error('slow')),
+  )
+}
+
+/** Saves a good answer, then drops the oldest copies past the cap. */
+async function keep(name, request, response) {
+  // A redirect can't be replayed to a page, and errors aren't worth keeping.
+  if (!response.ok || response.redirected || response.type !== 'basic') return
+  // Cloned before any await: the body can only be read once.
+  const copy = response.clone()
+  const cache = await caches.open(name)
+  await cache.put(request, copy)
+  const keys = await cache.keys()
+  await Promise.all(
+    keys
+      .slice(0, Math.max(0, keys.length - LIMITS[name]))
+      .map((key) => cache.delete(key)),
+  )
 }
