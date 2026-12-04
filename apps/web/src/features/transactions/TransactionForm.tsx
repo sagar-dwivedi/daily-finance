@@ -3,13 +3,13 @@ import { useServerFn } from '@tanstack/react-start'
 import { Button } from '@ui-sdk/react/button'
 import { DateInput } from '@ui-sdk/react/date-input'
 import {
+  createDialogController,
   Dialog,
   DialogBackdrop,
   DialogClose,
   DialogContent,
   DialogDescription,
   DialogTitle,
-  DialogTrigger,
 } from '@ui-sdk/react/dialog'
 import {
   Field,
@@ -88,6 +88,8 @@ export function TransactionForm(props: Props) {
   )
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
+  // Outside the form: a dialog inside it would share its fields and Enter key.
+  const [deleteDialog] = useState(() => createDialogController())
   // Set by the "add another" button just before it submits the form.
   const addAnother = useRef(false)
   const form = useRef<HTMLFormElement>(null)
@@ -174,215 +176,232 @@ export function TransactionForm(props: Props) {
   }
 
   return (
-    <form
-      ref={form}
-      onSubmit={save}
-      className="touch-form mx-auto max-w-xl space-y-6 max-sm:pb-28"
-    >
-      <Link
-        to="/transactions"
-        className="inline-block text-sm text-subtle no-underline transition-colors hover:text-ink"
+    <>
+      <form
+        ref={form}
+        onSubmit={save}
+        className="touch-form mx-auto max-w-xl space-y-6 max-sm:mb-[calc(env(safe-area-inset-bottom)-3rem)]"
       >
-        ← Transactions
-      </Link>
-      <PageHeader
-        title={props.mode === 'create' ? 'New transaction' : 'Edit transaction'}
-      />
+        <Link
+          to="/transactions"
+          className="inline-block text-sm text-subtle no-underline transition-colors hover:text-ink"
+        >
+          ← Transactions
+        </Link>
+        <PageHeader
+          title={
+            props.mode === 'create' ? 'New transaction' : 'Edit transaction'
+          }
+        />
 
-      <div className="space-y-6 sm:panel sm:p-6">
-        {locked ? (
-          <output className="block rounded-lg bg-muted p-3 text-subtle">
-            This transaction was deleted and can't be changed.
-          </output>
-        ) : null}
-
-        <Field name="kind">
-          <FieldLabel>Type</FieldLabel>
-          <SegmentedControl
-            aria-label="Type"
-            value={draft.kind}
-            disabled={props.mode === 'edit' || locked}
-            onValueChange={(value) => {
-              if (value !== null && isKind(value))
-                set({ kind: value, categoryId: '' })
-            }}
-          >
-            <SegmentedControlIndicator />
-            <SegmentedControlItem value="expense">Expense</SegmentedControlItem>
-            <SegmentedControlItem value="income">Income</SegmentedControlItem>
-            <SegmentedControlItem value="transfer">
-              Transfer
-            </SegmentedControlItem>
-          </SegmentedControl>
-        </Field>
-
-        <Field name="amount">
-          <FieldLabel>Amount (₹)</FieldLabel>
-          <AmountInput
-            value={draft.amount === '' ? null : Number(draft.amount)}
-            onValueChange={(value) =>
-              set({ amount: value === null ? '' : value.toFixed(2) })
-            }
-            min={0}
-            disabled={locked}
-          />
-          <FieldError />
-        </Field>
-
-        <Field name="date">
-          <FieldLabel>Date</FieldLabel>
-          <DateInput
-            locale={LOCALE}
-            className="w-full"
-            value={draft.date || null}
-            onValueChange={(value) => set({ date: value ?? '' })}
-            disabled={locked}
-            required
-          />
-          <div className="flex gap-2 pt-1">
-            {(
-              [
-                ['Today', options.today],
-                ['Yesterday', shiftDay(options.today, -1)],
-              ] as const
-            ).map(([label, day]) => (
-              <Button
-                key={label}
-                type="button"
-                disabled={locked}
-                aria-pressed={draft.date === day}
-                className="h-8 px-3 text-xs aria-pressed:border-ink aria-pressed:bg-muted"
-                onClick={() => set({ date: day })}
-              >
-                {label}
-              </Button>
-            ))}
-          </div>
-          <FieldError />
-        </Field>
-
-        {draft.kind === 'transfer' ? (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <AccountField
-              label="From"
-              name="fromAccount"
-              value={draft.fromAccountId}
-              accounts={options.accounts}
-              disabled={locked}
-              onChange={(fromAccountId) => set({ fromAccountId })}
-            />
-            <AccountField
-              label="To"
-              name="toAccount"
-              value={draft.toAccountId}
-              accounts={options.accounts}
-              disabled={locked}
-              onChange={(toAccountId) => set({ toAccountId })}
-            />
-          </div>
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2">
-            <AccountField
-              label="Account"
-              name="account"
-              value={draft.accountId}
-              accounts={options.accounts}
-              disabled={locked}
-              onChange={(accountId) => set({ accountId })}
-            />
-            <CategoryField
-              categories={categories}
-              value={draft.categoryId}
-              disabled={locked}
-              onChange={(categoryId) => set({ categoryId })}
-            />
-          </div>
-        )}
-
-        <Field name="description">
-          <FieldLabel>Description</FieldLabel>
-          <Input
-            value={draft.description}
-            onValueChange={(description) => set({ description })}
-            disabled={locked}
-            maxLength={500}
-          />
-          <FieldDescription>Optional.</FieldDescription>
-        </Field>
-
-        {error ? (
-          <p role="alert" className="rounded-lg bg-danger-soft p-3 text-danger">
-            {error}
-          </p>
-        ) : null}
-
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-20 max-sm:flex-nowrap max-sm:border-t max-sm:border-line max-sm:bg-surface/95 max-sm:px-4 max-sm:pt-3 max-sm:pb-[calc(env(safe-area-inset-bottom)+0.75rem)] max-sm:backdrop-blur">
-          {props.mode === 'edit' && !locked ? (
-            <Dialog presentation="auto">
-              <DialogTrigger className="max-sm:h-11">Delete</DialogTrigger>
-              <DialogBackdrop />
-              <DialogContent className="items-center pb-[calc(env(safe-area-inset-bottom)+1.5rem)] text-center">
-                <span
-                  aria-hidden="true"
-                  className="grid size-12 place-items-center rounded-full bg-danger-soft text-danger"
-                >
-                  <TrashIcon />
-                </span>
-                <div className="flex flex-col gap-1">
-                  <DialogTitle className="text-lg">
-                    Delete this transaction?
-                  </DialogTitle>
-                  <DialogDescription>
-                    It stops counting toward balances. You can't undo this here.
-                  </DialogDescription>
-                </div>
-                <div className="flex w-full flex-col gap-2">
-                  <DialogClose
-                    data-variant="destructive"
-                    value="confirm"
-                    className="h-11"
-                    onClick={() => void destroy()}
-                  >
-                    Delete
-                  </DialogClose>
-                  <DialogClose className="h-11">Keep it</DialogClose>
-                </div>
-              </DialogContent>
-            </Dialog>
+        <div className="space-y-6 sm:panel sm:p-6">
+          {locked ? (
+            <output className="block rounded-lg bg-muted p-3 text-subtle">
+              This transaction was deleted and can't be changed.
+            </output>
           ) : null}
 
-          <div className="ml-auto flex items-center gap-2 max-sm:flex-1">
-            <Button
-              className="max-sm:hidden"
-              onClick={() => void navigate({ to: '/transactions' })}
+          <Field name="kind">
+            <FieldLabel>Type</FieldLabel>
+            <SegmentedControl
+              aria-label="Type"
+              value={draft.kind}
+              disabled={props.mode === 'edit' || locked}
+              onValueChange={(value) => {
+                if (value !== null && isKind(value))
+                  set({ kind: value, categoryId: '' })
+              }}
             >
-              Cancel
-            </Button>
-            {props.mode === 'create' ? (
+              <SegmentedControlIndicator />
+              <SegmentedControlItem value="expense">
+                Expense
+              </SegmentedControlItem>
+              <SegmentedControlItem value="income">Income</SegmentedControlItem>
+              <SegmentedControlItem value="transfer">
+                Transfer
+              </SegmentedControlItem>
+            </SegmentedControl>
+          </Field>
+
+          <Field name="amount">
+            <FieldLabel>Amount (₹)</FieldLabel>
+            <AmountInput
+              value={draft.amount === '' ? null : Number(draft.amount)}
+              onValueChange={(value) =>
+                set({ amount: value === null ? '' : value.toFixed(2) })
+              }
+              min={0}
+              disabled={locked}
+            />
+            <FieldError />
+          </Field>
+
+          <Field name="date">
+            <FieldLabel>Date</FieldLabel>
+            <DateInput
+              locale={LOCALE}
+              className="w-full"
+              value={draft.date || null}
+              onValueChange={(value) => set({ date: value ?? '' })}
+              disabled={locked}
+              required
+            />
+            <div className="flex gap-2 pt-1">
+              {(
+                [
+                  ['Today', options.today],
+                  ['Yesterday', shiftDay(options.today, -1)],
+                ] as const
+              ).map(([label, day]) => (
+                <Button
+                  key={label}
+                  type="button"
+                  disabled={locked}
+                  aria-pressed={draft.date === day}
+                  className="h-8 px-3 text-xs aria-pressed:border-ink aria-pressed:bg-muted"
+                  onClick={() => set({ date: day })}
+                >
+                  {label}
+                </Button>
+              ))}
+            </div>
+            <FieldError />
+          </Field>
+
+          {draft.kind === 'transfer' ? (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <AccountField
+                label="From"
+                name="fromAccount"
+                value={draft.fromAccountId}
+                accounts={options.accounts}
+                disabled={locked}
+                onChange={(fromAccountId) => set({ fromAccountId })}
+              />
+              <AccountField
+                label="To"
+                name="toAccount"
+                value={draft.toAccountId}
+                accounts={options.accounts}
+                disabled={locked}
+                onChange={(toAccountId) => set({ toAccountId })}
+              />
+            </div>
+          ) : (
+            <div className="grid gap-4 sm:grid-cols-2">
+              <AccountField
+                label="Account"
+                name="account"
+                value={draft.accountId}
+                accounts={options.accounts}
+                disabled={locked}
+                onChange={(accountId) => set({ accountId })}
+              />
+              <CategoryField
+                categories={categories}
+                value={draft.categoryId}
+                disabled={locked}
+                onChange={(categoryId) => set({ categoryId })}
+              />
+            </div>
+          )}
+
+          <Field name="description">
+            <FieldLabel>Description</FieldLabel>
+            <Input
+              value={draft.description}
+              onValueChange={(description) => set({ description })}
+              disabled={locked}
+              maxLength={500}
+            />
+            <FieldDescription>Optional.</FieldDescription>
+          </Field>
+
+          {error ? (
+            <p
+              role="alert"
+              className="rounded-lg bg-danger-soft p-3 text-danger"
+            >
+              {error}
+            </p>
+          ) : null}
+
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 max-sm:fixed max-sm:inset-x-0 max-sm:bottom-0 max-sm:z-20 max-sm:flex-nowrap max-sm:border-t max-sm:border-line max-sm:bg-surface/95 max-sm:px-4 max-sm:pt-3 max-sm:pb-[calc(env(safe-area-inset-bottom)+0.75rem)] max-sm:backdrop-blur">
+            {props.mode === 'edit' && !locked ? (
+              <Button
+                type="button"
+                className="max-sm:h-11"
+                onClick={() => void deleteDialog.open()}
+              >
+                Delete
+              </Button>
+            ) : null}
+
+            <div className="ml-auto flex items-center gap-2 max-sm:flex-1">
+              <Button
+                className="max-sm:hidden"
+                onClick={() => void navigate({ to: '/transactions' })}
+              >
+                Cancel
+              </Button>
+              {props.mode === 'create' ? (
+                <Button
+                  type="submit"
+                  className="max-sm:h-11 max-sm:flex-1"
+                  data-pending={saving || undefined}
+                  onClick={() => {
+                    addAnother.current = true
+                  }}
+                >
+                  Record & add another
+                </Button>
+              ) : null}
               <Button
                 type="submit"
                 className="max-sm:h-11 max-sm:flex-1"
+                data-variant="solid"
                 data-pending={saving || undefined}
-                onClick={() => {
-                  addAnother.current = true
-                }}
+                disabled={locked}
               >
-                Record & add another
+                {props.mode === 'create' ? 'Record' : 'Save changes'}
               </Button>
-            ) : null}
-            <Button
-              type="submit"
-              className="max-sm:h-11 max-sm:flex-1"
-              data-variant="solid"
-              data-pending={saving || undefined}
-              disabled={locked}
-            >
-              {props.mode === 'create' ? 'Record' : 'Save changes'}
-            </Button>
+            </div>
           </div>
         </div>
-      </div>
-    </form>
+      </form>
+      {props.mode === 'edit' && !locked ? (
+        <Dialog presentation="auto" controller={deleteDialog}>
+          <DialogBackdrop />
+          <DialogContent className="items-center pb-[calc(env(safe-area-inset-bottom)+1.5rem)] text-center">
+            <span
+              aria-hidden="true"
+              className="grid size-12 place-items-center rounded-full bg-danger-soft text-danger"
+            >
+              <TrashIcon />
+            </span>
+            <div className="flex flex-col gap-1">
+              <DialogTitle className="text-lg">
+                Delete this transaction?
+              </DialogTitle>
+              <DialogDescription>
+                It stops counting toward balances. You can't undo this here.
+              </DialogDescription>
+            </div>
+            <div className="flex w-full flex-col gap-2">
+              <DialogClose
+                data-variant="destructive"
+                value="confirm"
+                className="h-11"
+                onClick={() => void destroy()}
+              >
+                Delete
+              </DialogClose>
+              <DialogClose className="h-11">Keep it</DialogClose>
+            </div>
+          </DialogContent>
+        </Dialog>
+      ) : null}
+    </>
   )
 }
 
@@ -405,7 +424,6 @@ function AccountField({
     <Field name={name}>
       <FieldLabel>{label}</FieldLabel>
       <Select
-        presentation="auto"
         value={value || null}
         onValueChange={(next) => onChange(next ?? '')}
         disabled={disabled}
@@ -441,7 +459,6 @@ function CategoryField({
     <Field name="category">
       <FieldLabel>Category</FieldLabel>
       <Select
-        presentation="auto"
         value={value || NO_CATEGORY}
         onValueChange={(next) =>
           onChange(next === null || next === NO_CATEGORY ? '' : next)
