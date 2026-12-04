@@ -81,6 +81,7 @@ export function TransactionForm(props: Props) {
   const [saving, setSaving] = useState(false)
   // Set by the "add another" button just before it submits the form.
   const addAnother = useRef(false)
+  const form = useRef<HTMLFormElement>(null)
 
   const locked = initial?.deleted === true
   const set = (patch: Partial<NewTransaction>) =>
@@ -95,6 +96,7 @@ export function TransactionForm(props: Props) {
     event.preventDefault()
     const again = addAnother.current
     addAnother.current = false
+    if (saving) return
     setError(null)
     setSaving(true)
     try {
@@ -115,11 +117,18 @@ export function TransactionForm(props: Props) {
       }
       // Balances on the dashboard and the list both come from loaders.
       await router.invalidate({ sync: true })
-      toast(props.mode === 'create' ? 'Transaction recorded' : 'Changes saved')
+      toast.success(
+        props.mode === 'create' ? 'Transaction recorded' : 'Changes saved',
+      )
       if (again) {
         // Keep type, date and account: entries usually come in batches.
         set({ amount: '', description: '' })
         setSaving(false)
+        form.current
+          ?.querySelector<HTMLInputElement>(
+            '[data-slot="number-input-control"]',
+          )
+          ?.focus()
         return
       }
       await navigate({ to: '/transactions', replace: true })
@@ -136,7 +145,7 @@ export function TransactionForm(props: Props) {
     try {
       await remove({ data: { id: initial.id } })
       await router.invalidate({ sync: true })
-      toast('Transaction deleted')
+      toast.success('Transaction deleted')
       await navigate({ to: '/transactions', replace: true })
     } catch (err) {
       setError(messageOf(err))
@@ -145,7 +154,7 @@ export function TransactionForm(props: Props) {
   }
 
   return (
-    <form onSubmit={save} className="mx-auto max-w-xl space-y-6">
+    <form ref={form} onSubmit={save} className="mx-auto max-w-xl space-y-6">
       <Link
         to="/transactions"
         className="inline-block text-sm text-subtle no-underline transition-colors hover:text-ink"
@@ -293,7 +302,7 @@ export function TransactionForm(props: Props) {
             {props.mode === 'create' ? (
               <Button
                 type="submit"
-                disabled={saving}
+                data-pending={saving || undefined}
                 onClick={() => {
                   addAnother.current = true
                 }}
@@ -304,13 +313,10 @@ export function TransactionForm(props: Props) {
             <Button
               type="submit"
               data-variant="solid"
-              disabled={saving || locked}
+              data-pending={saving || undefined}
+              disabled={locked}
             >
-              {saving
-                ? 'Saving…'
-                : props.mode === 'create'
-                  ? 'Record'
-                  : 'Save changes'}
+              {props.mode === 'create' ? 'Record' : 'Save changes'}
             </Button>
           </div>
         </div>

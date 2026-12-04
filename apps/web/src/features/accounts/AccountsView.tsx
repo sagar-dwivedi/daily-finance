@@ -1,4 +1,4 @@
-import { useRouter } from '@tanstack/react-router'
+import { Link, useRouter } from '@tanstack/react-router'
 import { useServerFn } from '@tanstack/react-start'
 import { Button } from '@ui-sdk/react/button'
 import {
@@ -84,20 +84,30 @@ function AccountItem({ account }: Readonly<{ account: AccountRow }>) {
   const unarchive = useServerFn(unarchiveAccount)
   const [error, setError] = useState<string | null>(null)
 
+  const fail = (err: unknown) =>
+    setError(err instanceof Error ? err.message : 'Something went wrong')
+  const change = (archiving: boolean) =>
+    (archiving
+      ? archive({ data: { id: account.id } })
+      : unarchive({ data: { id: account.id } })
+    ).then(() => router.invalidate({ sync: true }))
+
   // Returning the promise keeps the button pending until the change lands.
   const toggle = () => {
     setError(null)
-    const change = account.archived
-      ? unarchive({ data: { id: account.id } })
-      : archive({ data: { id: account.id } })
-    return change
-      .then(() => router.invalidate({ sync: true }))
+    const archiving = !account.archived
+    return change(archiving)
       .then(() =>
-        toast(account.archived ? 'Account restored' : 'Account archived'),
+        archiving
+          ? toast.success('Account archived', {
+              action: {
+                label: 'Undo',
+                onAction: () => void change(false).catch(fail),
+              },
+            })
+          : toast.success('Account restored'),
       )
-      .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : 'Something went wrong')
-      })
+      .catch(fail)
   }
 
   return (
@@ -106,7 +116,13 @@ function AccountItem({ account }: Readonly<{ account: AccountRow }>) {
         <Avatar name={account.name} />
         <div>
           <p className="text-sm font-medium">
-            {account.name}
+            <Link
+              to="/transactions"
+              search={{ accountId: account.id }}
+              className="no-underline hover:underline"
+            >
+              {account.name}
+            </Link>
             {account.archived ? (
               <span className="ml-2 text-xs font-normal text-subtle">
                 archived
@@ -170,7 +186,7 @@ function AccountForm({ onCreated }: Readonly<{ onCreated: () => void }>) {
       parseSignedRupees(text || '0') // reject bad text before the round trip
       await create({ data: { name, openingBalance: text } })
       await router.invalidate({ sync: true })
-      toast('Account created')
+      toast.success('Account created')
       onCreated()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong')

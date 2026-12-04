@@ -9,6 +9,7 @@ import {
 import { Separator } from '@ui-sdk/react/separator'
 import {
   Toast,
+  ToastAction,
   ToastDescription,
   ToastRegion,
   ToastTitle,
@@ -107,11 +108,12 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
       >
         {children}
       </main>
-      <ToastRegion>
+      <ToastRegion side="bottom" align="end">
         {() => (
           <Toast>
             <ToastTitle />
             <ToastDescription />
+            <ToastAction />
           </Toast>
         )}
       </ToastRegion>

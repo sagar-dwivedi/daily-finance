@@ -47,7 +47,7 @@ export function CategoriesView({
         description="Label what money was for. Archived categories keep their history."
         actions={<NewCategoryDialog />}
       />
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         {GROUPS.map(({ type, title }) => {
           const rows = categories.filter((c) => c.type === type)
           return (
@@ -79,20 +79,30 @@ function CategoryItem({ category }: Readonly<{ category: CategoryRow }>) {
   const unarchive = useServerFn(unarchiveCategory)
   const [error, setError] = useState<string | null>(null)
 
+  const fail = (err: unknown) =>
+    setError(err instanceof Error ? err.message : 'Something went wrong')
+  const change = (archiving: boolean) =>
+    (archiving
+      ? archive({ data: { id: category.id } })
+      : unarchive({ data: { id: category.id } })
+    ).then(() => router.invalidate({ sync: true }))
+
   // Returning the promise keeps the button pending until the change lands.
   const toggle = () => {
     setError(null)
-    const change = category.archived
-      ? unarchive({ data: { id: category.id } })
-      : archive({ data: { id: category.id } })
-    return change
-      .then(() => router.invalidate({ sync: true }))
+    const archiving = !category.archived
+    return change(archiving)
       .then(() =>
-        toast(category.archived ? 'Category restored' : 'Category archived'),
+        archiving
+          ? toast.success('Category archived', {
+              action: {
+                label: 'Undo',
+                onAction: () => void change(false).catch(fail),
+              },
+            })
+          : toast.success('Category restored'),
       )
-      .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : 'Something went wrong')
-      })
+      .catch(fail)
   }
 
   return (
@@ -157,7 +167,7 @@ function CategoryForm({ onCreated }: Readonly<{ onCreated: () => void }>) {
     try {
       await create({ data: { name, type } })
       await router.invalidate({ sync: true })
-      toast('Category created')
+      toast.success('Category created')
       onCreated()
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong')
