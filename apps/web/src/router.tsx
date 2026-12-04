@@ -1,4 +1,5 @@
 import { createRouter as createTanStackRouter } from '@tanstack/react-router'
+import { toast } from '@ui-sdk/react/toast'
 
 import { hidesBottomNav } from '#/components/layout/nav'
 import { PagePending } from '#/components/layout/PagePending'
@@ -33,6 +34,12 @@ export function getRouter() {
     // Saves call router.invalidate({ sync: true }), so balances stay fresh
     // after any change the app makes.
     defaultPreloadStaleTime: 30_000,
+  })
+
+  // A toast is about the last thing you did: once you go to another page it's
+  // stale, so it goes. (The form navigates first, then shows its own.)
+  router.subscribe('onBeforeNavigate', ({ pathChanged }) => {
+    if (pathChanged && typeof window !== 'undefined') toast.dismiss()
   })
 
   return router

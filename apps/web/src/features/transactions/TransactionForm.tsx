@@ -135,8 +135,10 @@ export function TransactionForm(props: Props) {
       }
       // Balances on the dashboard and the list both come from loaders.
       await router.invalidate({ sync: true })
-      notify(props.mode === 'create' ? 'Transaction recorded' : 'Changes saved')
+      const saved =
+        props.mode === 'create' ? 'Transaction recorded' : 'Changes saved'
       if (again) {
+        notify(saved)
         // Keep type, date and account: entries usually come in batches.
         set({ amount: '', description: '' })
         setSaving(false)
@@ -147,7 +149,9 @@ export function TransactionForm(props: Props) {
           ?.focus()
         return
       }
+      // Leave first: moving to a page clears any toast, so this one comes after.
       await navigate({ to: '/transactions', replace: true })
+      notify(saved)
     } catch (err) {
       setError(messageOf(err))
       setSaving(false)
@@ -161,8 +165,8 @@ export function TransactionForm(props: Props) {
     try {
       await remove({ data: { id: initial.id } })
       await router.invalidate({ sync: true })
-      notify('Transaction deleted')
       await navigate({ to: '/transactions', replace: true })
+      notify('Transaction deleted')
     } catch (err) {
       setError(messageOf(err))
       setSaving(false)
