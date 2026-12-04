@@ -8,6 +8,7 @@ import {
   optionalDay,
   optionalKind,
   optionalText,
+  pageNumber,
   record,
   requiredDay,
   requiredText,
@@ -31,11 +32,12 @@ import type {
   FormOptions,
   NewTransaction,
   TransactionDraft,
-  TransactionFilters,
-  TransactionRow,
+  TransactionPage,
+  TransactionSearch,
 } from './types'
 
 const ID_MAX = 200
+const PAGE_SIZE = 20
 const DESCRIPTION_MAX = 500
 
 /** Everything the server accepts for a new or edited transaction, checked first. */
@@ -82,7 +84,7 @@ export const getFormOptions = createServerFn({ method: 'GET' }).handler(
 
 /** Transactions matching the filters, newest first. `to` is inclusive. */
 export const listTransactions = createServerFn({ method: 'GET' })
-  .validator((input: unknown): TransactionFilters => {
+  .validator((input: unknown): TransactionSearch => {
     const data = record(input)
     return {
       from: optionalDay(data.from, 'From'),
@@ -91,9 +93,10 @@ export const listTransactions = createServerFn({ method: 'GET' })
       categoryId:
         optionalText(data.categoryId, 'Category', ID_MAX) || undefined,
       type: optionalKind(data.type),
+      page: pageNumber(data.page),
     }
   })
-  .handler(async ({ data }): Promise<TransactionRow[]> => {
+  .handler(async ({ data }): Promise<TransactionPage> => {
     noStore()
     const params = new URLSearchParams()
     if (data.from) params.set('from', dayStart(data.from))
@@ -106,9 +109,22 @@ export const listTransactions = createServerFn({ method: 'GET' })
       apiGet<TransactionResponse[]>(`/transactions${query}`),
       loadNames(),
     ])
-    return transactions
-      .filter((tx) => !data.type || tx.type === data.type)
-      .map((tx) => toRow(tx, names.accountNames, names.categoryNames))
+    // The API has no paging, so slice here: only one page of rows is mapped
+    // and sent to the browser.
+    const matches = transactions.filter(
+      (tx) => !data.type || tx.type === data.type,
+    )
+    const pageCount = Math.max(1, Math.ceil(matches.length / PAGE_SIZE))
+    const page = Math.min(data.page ?? 1, pageCount)
+    const start = (page - 1) * PAGE_SIZE
+    return {
+      rows: matches
+        .slice(start, start + PAGE_SIZE)
+        .map((tx) => toRow(tx, names.accountNames, names.categoryNames)),
+      total: matches.length,
+      page,
+      pageCount,
+    }
   })
 
 export const getTransactionForEdit = createServerFn({ method: 'GET' })

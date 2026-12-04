@@ -107,3 +107,9 @@ export function optionalKind(value: unknown): Kind | undefined {
   }
   return kindOf(value)
 }
+
+/** A page number from the URL: whole numbers above 1, else undefined (the first page). */
+export function pageNumber(value: unknown): number | undefined {
+  const page = Math.trunc(Number(value))
+  return page > 1 ? page : undefined
+}

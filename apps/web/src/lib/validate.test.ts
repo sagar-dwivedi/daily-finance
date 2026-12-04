@@ -5,6 +5,7 @@ import {
   kindOf,
   optionalDay,
   optionalKind,
+  pageNumber,
   record,
   requiredDay,
   requiredText,
@@ -55,4 +56,13 @@ test('types are only the three kinds, and filters may be left out', () => {
   expect(optionalKind(undefined)).toBeUndefined()
   expect(optionalKind('transfer')).toBe('transfer')
   rejects(() => optionalKind('loan'))
+})
+
+test('pageNumber keeps whole pages above 1 and drops everything else', () => {
+  expect(pageNumber(3)).toBe(3)
+  expect(pageNumber('2')).toBe(2)
+  expect(pageNumber(2.9)).toBe(2)
+  for (const bad of [1, 0, -4, 'abc', undefined, null, NaN]) {
+    expect(pageNumber(bad)).toBeUndefined()
+  }
 })

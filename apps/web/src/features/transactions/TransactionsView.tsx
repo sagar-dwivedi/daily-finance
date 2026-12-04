@@ -19,7 +19,6 @@ import {
   SelectValue,
 } from '@ui-sdk/react/select'
 import { Tabs, TabsList, TabsTab } from '@ui-sdk/react/tabs'
-import { useState } from 'react'
 
 import { PageHeader } from '#/components/layout/PageHeader'
 import { EmptyState } from '#/components/ui/EmptyState'
@@ -28,13 +27,13 @@ import { TransactionLine } from '#/components/ui/TransactionLine'
 import type {
   FormOptions,
   TransactionFilters,
+  TransactionPage,
   TransactionRow,
   TxKind,
 } from './types'
 
 /** Stands in for "no filter" in a Select, since an empty value isn't an option. */
 const ALL = 'all'
-const PAGE_SIZE = 20
 
 const KINDS: readonly TxKind[] = ['income', 'expense', 'transfer']
 
@@ -46,24 +45,20 @@ const TYPE_TABS: { value: string; label: string }[] = [
 ]
 
 export function TransactionsView({
-  rows,
+  list,
   options,
   filters,
 }: Readonly<{
-  rows: TransactionRow[]
+  list: TransactionPage
   options: FormOptions
   filters: TransactionFilters
 }>) {
   const navigate = useNavigate({ from: '/transactions/' })
-  const [page, setPage] = useState(1)
-  const pageCount = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
-  const current = Math.min(page, pageCount)
-  const visible = rows.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE)
 
-  // Every change replaces the URL search, so filters are shareable and the
-  // loader reruns. A new filter also starts again from the first page.
+  // Every change replaces the URL search, so filters and the page are
+  // shareable, Back returns to the same page, and the loader reruns. A new
+  // filter leaves `page` out, which starts again from the first page.
   function update(patch: Partial<TransactionFilters>) {
-    setPage(1)
     void navigate({ search: { ...filters, ...patch } })
   }
 
@@ -73,7 +68,7 @@ export function TransactionsView({
     <div className="space-y-6">
       <PageHeader
         title="Transactions"
-        description={`${rows.length} ${rows.length === 1 ? 'transaction' : 'transactions'}`}
+        description={`${list.total} ${list.total === 1 ? 'transaction' : 'transactions'}`}
         actions={
           <Button data-variant="solid" render={<Link to="/transactions/new" />}>
             New transaction
@@ -163,11 +158,11 @@ export function TransactionsView({
         </div>
       ) : null}
 
-      {rows.length === 0 ? (
+      {list.total === 0 ? (
         <EmptyState>No transactions match these filters.</EmptyState>
       ) : (
         <div className="space-y-4">
-          {groupByDate(visible).map((group) => (
+          {groupByDate(list.rows).map((group) => (
             <section key={group.date} className="overflow-hidden panel">
               <h2 className="border-b border-line bg-muted/40 px-5 py-2 section-label">
                 {group.date}
@@ -197,12 +192,16 @@ export function TransactionsView({
         </div>
       )}
 
-      {pageCount > 1 ? (
+      {list.pageCount > 1 ? (
         <Pagination
           aria-label="Transaction pages"
-          page={current}
-          pageCount={pageCount}
-          onPageChange={(next) => setPage(next)}
+          page={list.page}
+          pageCount={list.pageCount}
+          onPageChange={(next) =>
+            void navigate({
+              search: { ...filters, page: next > 1 ? next : undefined },
+            })
+          }
         >
           <PaginationList>
             {({ items }) => (

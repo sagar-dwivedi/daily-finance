@@ -10,6 +10,17 @@ export type TransactionFilters = {
   type?: TxKind
 }
 
+/** The list's URL search: the filters plus a page number (page 1 is left out). */
+export type TransactionSearch = TransactionFilters & { page?: number }
+
+/** One page of the filtered list; `total` counts every match, not just this page. */
+export type TransactionPage = {
+  rows: TransactionRow[]
+  total: number
+  page: number
+  pageCount: number
+}
+
 export type TransactionRow = {
   id: string
   kind: TxKind

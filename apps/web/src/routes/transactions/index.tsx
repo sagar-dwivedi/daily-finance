@@ -8,9 +8,9 @@ import {
   listTransactions,
 } from '#/features/transactions/server'
 import { TransactionsView } from '#/features/transactions/TransactionsView'
-import type { TransactionFilters, TxKind } from '#/features/transactions/types'
+import type { TransactionSearch, TxKind } from '#/features/transactions/types'
 import { NO_STORE } from '#/lib/no-store'
-import { optionalDay } from '#/lib/validate'
+import { optionalDay, pageNumber } from '#/lib/validate'
 
 const KINDS: readonly TxKind[] = ['income', 'expense', 'transfer']
 
@@ -28,7 +28,7 @@ function text(value: unknown): string | undefined {
 }
 
 export const Route = createFileRoute('/transactions/')({
-  validateSearch: (search: Record<string, unknown>): TransactionFilters => {
+  validateSearch: (search: Record<string, unknown>): TransactionSearch => {
     const type = text(search.type)
     return {
       from: day(search.from),
@@ -36,15 +36,16 @@ export const Route = createFileRoute('/transactions/')({
       accountId: text(search.accountId),
       categoryId: text(search.categoryId),
       type: KINDS.find((kind) => kind === type),
+      page: pageNumber(search.page),
     }
   },
   loaderDeps: ({ search }) => search,
   loader: async ({ deps }) => {
-    const [rows, options] = await Promise.all([
+    const [list, options] = await Promise.all([
       listTransactions({ data: deps }),
       getFormOptions(),
     ])
-    return { rows, options }
+    return { list, options }
   },
   head: () => ({ meta: [{ title: 'Transactions · Daily Finance' }] }),
   headers: () => ({ 'Cache-Control': NO_STORE }),
@@ -53,14 +54,10 @@ export const Route = createFileRoute('/transactions/')({
 })
 
 function TransactionsPage() {
-  const { rows, options } = Route.useLoaderData()
-  return (
-    <TransactionsView
-      rows={rows}
-      options={options}
-      filters={Route.useSearch()}
-    />
-  )
+  const { list, options } = Route.useLoaderData()
+  // The page belongs to the list, not to the filters shown above it.
+  const { page: _page, ...filters } = Route.useSearch()
+  return <TransactionsView list={list} options={options} filters={filters} />
 }
 
 function TransactionsError({ error }: ErrorComponentProps) {
