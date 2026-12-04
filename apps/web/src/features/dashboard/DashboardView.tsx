@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import { Button } from '@ui-sdk/react/button'
 import {
   Meter,
@@ -7,6 +7,11 @@ import {
   MeterTrack,
   MeterValue,
 } from '@ui-sdk/react/meter'
+import {
+  SegmentedControl,
+  SegmentedControlIndicator,
+  SegmentedControlItem,
+} from '@ui-sdk/react/segmented-control'
 
 import { PageHeader } from '#/components/layout/PageHeader'
 import { Avatar } from '#/components/ui/Avatar'
@@ -15,7 +20,7 @@ import { Panel } from '#/components/ui/Panel'
 import { TransactionLine } from '#/components/ui/TransactionLine'
 import { formatPaise } from '#/lib/format'
 
-import type { DashboardData } from './server'
+import type { DashboardData, DashboardPeriod } from './server'
 
 const LINK = 'text-sm text-subtle no-underline transition-colors hover:text-ink'
 
@@ -44,10 +49,36 @@ export function DashboardView({ data }: Readonly<{ data: DashboardData }>) {
             <p className="mt-2 text-sm text-subtle">
               Across {count} {count === 1 ? 'account' : 'accounts'}
             </p>
+            <div className="mt-6 flex flex-wrap gap-2">
+              <Button
+                render={
+                  <Link to="/transactions/new" search={{ type: 'income' }} />
+                }
+              >
+                Add income
+              </Button>
+              <Button
+                render={
+                  <Link to="/transactions/new" search={{ type: 'expense' }} />
+                }
+              >
+                Add expense
+              </Button>
+              <Button
+                render={
+                  <Link to="/transactions/new" search={{ type: 'transfer' }} />
+                }
+              >
+                Transfer
+              </Button>
+            </div>
           </div>
         </section>
 
-        <Panel title={month.label}>
+        <Panel
+          title={month.label}
+          action={<PeriodSwitch period={data.period} />}
+        >
           <dl className="divide-y divide-line text-sm">
             <Stat
               label="Income"
@@ -58,7 +89,7 @@ export function DashboardView({ data }: Readonly<{ data: DashboardData }>) {
             <Stat
               label="Net"
               value={`${net < 0 ? '−' : ''}${formatPaise(Math.abs(net))}`}
-              tone={net > 0 ? 'text-income' : undefined}
+              tone={netTone(net)}
             />
           </dl>
           {month.income > 0 ? (
@@ -177,5 +208,33 @@ function Stat({
       <dt className="text-subtle">{label}</dt>
       <dd className={`font-medium tabular-nums ${tone ?? ''}`}>{value}</dd>
     </div>
+  )
+}
+
+function netTone(net: number): string | undefined {
+  if (net > 0) return 'text-income'
+  if (net < 0) return 'text-expense'
+  return undefined
+}
+
+/** This month or last, kept in the URL so it survives a reload and Back. */
+function PeriodSwitch({ period }: Readonly<{ period: DashboardPeriod }>) {
+  const navigate = useNavigate({ from: '/' })
+  return (
+    <SegmentedControl
+      aria-label="Month"
+      value={period}
+      onValueChange={(value) => {
+        if (value === 'this' || value === 'last') {
+          void navigate({
+            search: { period: value === 'last' ? 'last' : undefined },
+          })
+        }
+      }}
+    >
+      <SegmentedControlIndicator />
+      <SegmentedControlItem value="this">This month</SegmentedControlItem>
+      <SegmentedControlItem value="last">Last month</SegmentedControlItem>
+    </SegmentedControl>
   )
 }

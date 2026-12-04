@@ -54,7 +54,12 @@ import type {
 const NO_CATEGORY = 'none'
 
 type Props =
-  | { mode: 'create'; options: FormOptions; initial?: undefined }
+  | {
+      mode: 'create'
+      options: FormOptions
+      initial?: undefined
+      initialKind?: TxKind
+    }
   | { mode: 'edit'; options: FormOptions; initial: TransactionDraft }
 
 export function TransactionForm(props: Props) {
@@ -67,7 +72,8 @@ export function TransactionForm(props: Props) {
 
   const [draft, setDraft] = useState<NewTransaction>(
     initial ?? {
-      kind: 'expense',
+      kind:
+        props.mode === 'create' ? (props.initialKind ?? 'expense') : 'expense',
       amount: '',
       date: options.today,
       description: '',

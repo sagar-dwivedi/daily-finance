@@ -5,7 +5,12 @@ import { getDashboard } from '#/features/dashboard/server'
 import { NO_STORE } from '#/lib/no-store'
 
 export const Route = createFileRoute('/')({
-  loader: () => getDashboard(),
+  // `?period=last` shows last month's totals; anything else is this month.
+  validateSearch: (search: Record<string, unknown>): { period?: 'last' } => ({
+    period: search.period === 'last' ? 'last' : undefined,
+  }),
+  loaderDeps: ({ search }) => search,
+  loader: ({ deps }) => getDashboard({ data: deps }),
   head: () => ({ meta: [{ title: 'Overview · Daily Finance' }] }),
   headers: () => ({ 'Cache-Control': NO_STORE }),
   component: Dashboard,

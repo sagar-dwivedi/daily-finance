@@ -42,11 +42,22 @@ export function todayInput(): string {
   return Temporal.Now.plainDateISO(ZONE).toString()
 }
 
-/** The current month in IST: the instant it started, and a label like "December 2026". */
-export function monthStart(): { start: string; label: string } {
-  const first = Temporal.Now.plainDateISO(ZONE).with({ day: 1 })
+/**
+ * A month in IST, `offset` months from now (0 is this month, -1 the last): the
+ * instant it started, the instant the next one starts, and a label like
+ * "December 2026".
+ */
+export function monthRange(offset = 0): {
+  start: string
+  end: string
+  label: string
+} {
+  const first = Temporal.Now.plainDateISO(ZONE)
+    .with({ day: 1 })
+    .add({ months: offset })
   return {
     start: dayStart(first.toString()),
+    end: dayStart(first.add({ months: 1 }).toString()),
     label: first.toLocaleString('en-IN', { month: 'long', year: 'numeric' }),
   }
 }

@@ -1,8 +1,9 @@
 import { createServerFn } from '@tanstack/react-start'
 
 import { apiGet } from '#/lib/api'
-import { formatDate, monthStart } from '#/lib/dates'
+import { formatDate, monthRange } from '#/lib/dates'
 import { noStore } from '#/lib/no-store'
+import { record } from '#/lib/validate'
 import type {
   AccountBalanceResponse,
   AccountResponse,
@@ -24,7 +25,10 @@ type DashboardTransaction = {
 
 type DashboardMonth = { label: string; income: number; expense: number }
 
+export type DashboardPeriod = 'this' | 'last'
+
 export type DashboardData = {
+  period: DashboardPeriod
   accounts: DashboardAccount[]
   totalBalance: number
   /** Income and spending so far this month; transfers move money, so they don't count. */
@@ -33,6 +37,15 @@ export type DashboardData = {
 }
 
 const RECENT_LIMIT = 8
+
+/** Transactions from an instant, and before another if given. */
+function rowsIn(from: string, to?: string) {
+  return apiGet<TransactionResponse[]>(
+    `/transactions?from=${encodeURIComponent(from)}${
+      to ? `&to=${encodeURIComponent(to)}` : ''
+    }`,
+  )
+}
 
 function describe(
   tx: TransactionResponse,
@@ -52,15 +65,20 @@ function describe(
   }
 }
 
-export const getDashboard = createServerFn({ method: 'GET' }).handler(
-  async (): Promise<DashboardData> => {
+export const getDashboard = createServerFn({ method: 'GET' })
+  .validator((input: unknown): { period: DashboardPeriod } => ({
+    period: record(input).period === 'last' ? 'last' : 'this',
+  }))
+  .handler(async ({ data }): Promise<DashboardData> => {
     noStore()
     const all = await apiGet<AccountResponse[]>('/accounts')
     const active = all.filter((account) => !account.archived)
     const names = new Map(all.map((a) => [a.id, a.name] as const))
 
-    const { start, label } = monthStart()
-    const [balances, monthRows] = await Promise.all([
+    const thisMonth = monthRange()
+    const { start, end, label } =
+      data.period === 'last' ? monthRange(-1) : thisMonth
+    const [balances, thisMonthRows, lastMonthRows] = await Promise.all([
       Promise.all(
         active.map(async (account) => {
           const { balance } = await apiGet<AccountBalanceResponse>(
@@ -69,15 +87,15 @@ export const getDashboard = createServerFn({ method: 'GET' }).handler(
           return [account.id, balance] as const
         }),
       ),
-      apiGet<TransactionResponse[]>(
-        `/transactions?from=${encodeURIComponent(start)}`,
-      ),
+      rowsIn(thisMonth.start),
+      data.period === 'last' ? rowsIn(start, end) : undefined,
     ])
-    // Early in a month there may be too few rows to fill "recent"; only then
-    // look further back.
+    const monthRows = lastMonthRows ?? thisMonthRows
+    // "Recent" is always the latest activity. Early in a month there may be too
+    // few rows to fill it; only then look further back.
     const latest =
-      monthRows.length >= RECENT_LIMIT
-        ? monthRows
+      thisMonthRows.length >= RECENT_LIMIT
+        ? thisMonthRows
         : await apiGet<TransactionResponse[]>('/transactions')
 
     const balanceById = new Map(balances)
@@ -98,10 +116,10 @@ export const getDashboard = createServerFn({ method: 'GET' }).handler(
     const month: DashboardMonth = { label, ...monthTotals(monthRows) }
 
     return {
+      period: data.period,
       accounts,
       totalBalance: accounts.reduce((sum, a) => sum + a.balance, 0),
       month,
       recent,
     }
-  },
-)
+  })
