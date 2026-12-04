@@ -19,7 +19,7 @@ import type { ReactNode } from 'react'
 import { BottomNav } from './BottomNav'
 import { CommandPalette } from './CommandPalette'
 import { PAGES } from './nav'
-import { ThemeMenu } from './ThemeMenu'
+import { ThemeToggle } from './ThemeToggle'
 
 /** Router links get data-status="active" on the current page; style from that. */
 const NAV_LINK =
@@ -77,7 +77,7 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
           </NavigationMenu>
           <div className="ml-auto flex shrink-0 items-center gap-2">
             <CommandPalette />
-            <ThemeMenu />
+            <ThemeToggle />
             {onNewTransaction ? null : (
               <Button
                 data-variant="solid"

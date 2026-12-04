@@ -1,7 +1,5 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Button } from '@ui-sdk/react/button'
-import { DateInput } from '@ui-sdk/react/date-input'
-import { Field, FieldLabel } from '@ui-sdk/react/field'
 import {
   Pagination,
   PaginationEllipsis,
@@ -11,19 +9,13 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@ui-sdk/react/pagination'
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@ui-sdk/react/select'
 import { Tabs, TabsList, TabsTab } from '@ui-sdk/react/tabs'
 
 import { PageHeader } from '#/components/layout/PageHeader'
 import { EmptyState } from '#/components/ui/EmptyState'
 import { TransactionLine } from '#/components/ui/TransactionLine'
 
+import { ALL, FilterFields, FilterSheet } from './FilterControls'
 import type {
   FormOptions,
   TransactionFilters,
@@ -31,9 +23,6 @@ import type {
   TransactionRow,
   TxKind,
 } from './types'
-
-/** Stands in for "no filter" in a Select, since an empty value isn't an option. */
-const ALL = 'all'
 
 const KINDS: readonly TxKind[] = ['income', 'expense', 'transfer']
 
@@ -84,67 +73,16 @@ export function TransactionsView({
         </TabsList>
       </Tabs>
 
-      <div className="grid gap-4 panel p-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Field name="from">
-          <FieldLabel>From</FieldLabel>
-          <DateInput
-            className="w-full"
-            value={filters.from ?? null}
-            onValueChange={(value) => update({ from: value ?? undefined })}
-          />
-        </Field>
-        <Field name="to">
-          <FieldLabel>To</FieldLabel>
-          <DateInput
-            className="w-full"
-            value={filters.to ?? null}
-            onValueChange={(value) => update({ to: value ?? undefined })}
-          />
-        </Field>
-        <Field name="account">
-          <FieldLabel>Account</FieldLabel>
-          <Select
-            value={filters.accountId ?? ALL}
-            onValueChange={(value) =>
-              update({ accountId: value && value !== ALL ? value : undefined })
-            }
-          >
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>All accounts</SelectItem>
-              {options.accounts.map((a) => (
-                <SelectItem key={a.id} value={a.id}>
-                  {a.name}
-                  {a.archived ? ' (archived)' : ''}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
-        <Field name="category">
-          <FieldLabel>Category</FieldLabel>
-          <Select
-            value={filters.categoryId ?? ALL}
-            onValueChange={(value) =>
-              update({ categoryId: value && value !== ALL ? value : undefined })
-            }
-          >
-            <SelectTrigger>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ALL}>All categories</SelectItem>
-              {options.categories.map((c) => (
-                <SelectItem key={c.id} value={c.id}>
-                  {c.name}
-                  {c.archived ? ' (archived)' : ''}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </Field>
+      <div className="grid gap-4 panel p-4 max-md:hidden sm:grid-cols-2 lg:grid-cols-4">
+        <FilterFields filters={filters} options={options} update={update} />
+      </div>
+      <div className="md:hidden">
+        <FilterSheet
+          filters={filters}
+          options={options}
+          update={update}
+          total={list.total}
+        />
       </div>
 
       {active ? (

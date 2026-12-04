@@ -1,6 +1,6 @@
 import { Link, useRouterState } from '@tanstack/react-router'
 import { Button } from '@ui-sdk/react/button'
-import type { ReactNode } from 'react'
+import { type ReactNode, useEffect, useState } from 'react'
 
 import { PAGES } from './nav'
 
@@ -46,7 +46,7 @@ const ICONS: Record<Page['to'], ReactNode> = {
 const TOUCH =
   'touch-manipulation [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none'
 
-const TAB = `relative flex h-12 items-center justify-center rounded-full text-subtle no-underline transition-[color,scale] duration-200 active:scale-95 data-[status=active]:text-ink ${TOUCH}`
+const TAB = `relative flex h-12 items-center justify-center rounded-full text-subtle no-underline transition-[color,scale] duration-200 active:scale-95 data-[status=active]:text-ink data-[status=active]:*:fill-ink/15 ${TOUCH}`
 
 // Written out so Tailwind sees every class: the capsule moves one tab per step.
 const SLIDE = [
@@ -56,17 +56,53 @@ const SLIDE = [
   'translate-x-[300%]',
 ] as const
 
-function Tab({ page }: Readonly<{ page: Page }>) {
+function Tab({ page, current }: Readonly<{ page: Page; current: boolean }>) {
   return (
     <Link
       to={page.to}
       activeOptions={{ exact: page.to === '/' }}
       className={TAB}
+      // Like iOS: tapping the tab you are on goes back to the top.
+      onClick={() => {
+        if (current) window.scrollTo({ top: 0, behavior: 'smooth' })
+      }}
     >
       {ICONS[page.to]}
       <span className="sr-only">{page.label}</span>
     </Link>
   )
+}
+
+/** True while the bar should be out of the way: scrolling down, or typing. */
+function useAutoHide() {
+  const [hidden, setHidden] = useState(false)
+  useEffect(() => {
+    let last = window.scrollY
+    const onScroll = () => {
+      const delta = window.scrollY - last
+      if (Math.abs(delta) < 8) return
+      // Scrolling down hides it; up, or being near the top, brings it back.
+      setHidden(delta > 0 && window.scrollY > 80)
+      last = window.scrollY
+    }
+    // The keyboard would sit on top of the bar and hide what is being typed.
+    const onFocusIn = (event: FocusEvent) => {
+      const el = event.target
+      if (el instanceof HTMLElement && el.matches('input, textarea')) {
+        setHidden(true)
+      }
+    }
+    const onFocusOut = () => setHidden(false)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    document.addEventListener('focusin', onFocusIn)
+    document.addEventListener('focusout', onFocusOut)
+    return () => {
+      window.removeEventListener('scroll', onScroll)
+      document.removeEventListener('focusin', onFocusIn)
+      document.removeEventListener('focusout', onFocusOut)
+    }
+  }, [])
+  return hidden
 }
 
 /**
@@ -85,10 +121,17 @@ export function BottomNav() {
       : pathname === page.to || pathname.startsWith(`${page.to}/`),
   )
 
+  const hidden = useAutoHide()
+  // The action would point at the page you are already on.
+  const onNewTransaction = pathname === '/transactions/new'
+
   return (
     <nav
       aria-label="Main"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-10 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] md:hidden"
+      inert={hidden}
+      className={`pointer-events-none fixed inset-x-0 bottom-0 z-10 pb-[calc(env(safe-area-inset-bottom)+0.5rem)] transition-[translate] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] motion-reduce:transition-none md:hidden ${
+        hidden ? 'translate-y-[150%]' : ''
+      }`}
     >
       <div
         aria-hidden="true"
@@ -102,18 +145,20 @@ export function BottomNav() {
               SLIDE[Math.max(current, 0)]
             } ${current < 0 ? 'opacity-0' : ''}`}
           />
-          {PAGES.map((page) => (
-            <Tab key={page.to} page={page} />
+          {PAGES.map((page, index) => (
+            <Tab key={page.to} page={page} current={index === current} />
           ))}
         </div>
-        <Button
-          data-variant="solid"
-          aria-label="New transaction"
-          className={`pointer-events-auto size-[3.875rem] shrink-0 rounded-full px-0 text-3xl shadow-lg transition-[scale] duration-150 active:scale-90 ${TOUCH}`}
-          render={<Link to="/transactions/new" />}
-        >
-          <span aria-hidden="true">+</span>
-        </Button>
+        {onNewTransaction ? null : (
+          <Button
+            data-variant="solid"
+            aria-label="New transaction"
+            className={`pointer-events-auto size-15.5 shrink-0 rounded-full px-0 text-3xl shadow-lg transition-[scale] duration-150 active:scale-90 ${TOUCH}`}
+            render={<Link to="/transactions/new" />}
+          >
+            <span aria-hidden="true">+</span>
+          </Button>
+        )}
       </div>
     </nav>
   )

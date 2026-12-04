@@ -66,3 +66,23 @@ a[data-slot='button'] {
     bottom: calc(5.5rem + env(safe-area-inset-bottom));
   }
 }
+
+/* The theme toggle shows the moon in dark and the sun in light; System follows
+ * the device. The attribute is set before first paint, so it never flickers. */
+[data-theme-icon] {
+  display: none;
+}
+:root[data-color-scheme='light'] [data-theme-icon='sun'],
+:root[data-color-scheme='dark'] [data-theme-icon='moon'] {
+  display: block;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-color-scheme='light']) [data-theme-icon='moon'] {
+    display: block;
+  }
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-color-scheme='dark']) [data-theme-icon='sun'] {
+    display: block;
+  }
+}
