@@ -1,0 +1,37 @@
+apps/web/src/routes/index.tsx
+  s_2d73e153b7daed::t_be2b33fcc6a251 8,11-13
+  s_2d73e153b7daed::t_967798db6166ae 9-10
+apps/web/src/features/transactions/TransactionForm.tsx
+  s_2d73e153b7daed::t_a62dfba0da7204 57-62,75-76
+apps/web/src/lib/dates.test.ts
+  s_2d73e153b7daed::t_db3dd81962bfc5 3,6,10-16
+  s_2d73e153b7daed::t_d524063ea487f7 17
+apps/web/src/lib/dates.ts
+  s_2d73e153b7daed::t_db3dd81962bfc5 45-57,60
+apps/web/src/features/dashboard/DashboardView.tsx
+  s_2d73e153b7daed::t_a62dfba0da7204 1,10-14,23,52-74,78-81,92,213-238,240
+  s_2d73e153b7daed::t_921d7d6ebc2146 239
+apps/web/src/routes/transactions/new.tsx
+  s_2d73e153b7daed::t_967798db6166ae 12
+  s_2d73e153b7daed::t_a62dfba0da7204 5,8-9,11,13-14,21-28
+apps/web/src/features/dashboard/server.ts
+  s_2d73e153b7daed::t_967798db6166ae 41-49
+  s_2d73e153b7daed::t_be2b33fcc6a251 4,6,28-29,31,68,72,78-81,90-91,93-95,97-98,119,125
+  s_2d73e153b7daed::t_a62dfba0da7204 69-71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "17be827abcea67acf4824c18aad336b53f4f8e47",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
