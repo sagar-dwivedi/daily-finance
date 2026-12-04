@@ -1,0 +1,22 @@
+apps/web/src/router.tsx
+  s_2d73e153b7daed::t_da979aa692e576 2,39-42
+  s_2d73e153b7daed::t_6c777c63d01a19 43-44
+apps/web/src/features/transactions/TransactionForm.tsx
+  s_2d73e153b7daed::t_da979aa692e576 138-139,141,152,154,169
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "318a44e64e3e3e72e0fd1db3c9903dd499e55fec",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
