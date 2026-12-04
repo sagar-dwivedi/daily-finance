@@ -20,8 +20,8 @@ import { Input } from '@ui-sdk/react/input'
 import { type SyntheticEvent, useState } from 'react'
 
 import { AmountInput } from '#/components/form/AmountInput'
-import { QUIET_BUTTON } from '#/components/layout/nav'
 import { PageHeader } from '#/components/layout/PageHeader'
+import { ArchiveSheet } from '#/components/ui/ArchiveSheet'
 import { Avatar } from '#/components/ui/Avatar'
 import { EmptyState } from '#/components/ui/EmptyState'
 import { newAccountDialog } from '#/lib/create-dialogs'
@@ -42,13 +42,31 @@ export function AccountsView({
 }: Readonly<{ accounts: AccountRow[] }>) {
   const active = accounts.filter((a) => !a.archived)
   const archived = accounts.filter((a) => a.archived)
+  const total = active.reduce((sum, a) => sum + a.balance, 0)
   return (
-    <div className="space-y-10">
+    <div className="space-y-6 sm:space-y-10">
       <PageHeader
         title="Accounts"
-        description="Where your money sits. Archived accounts keep their history."
+        description="Where your money sits."
         actions={<NewAccountDialog />}
       />
+
+      {active.length > 0 ? (
+        <div className="panel p-4 sm:p-5">
+          <p className="section-label">Total balance</p>
+          <p
+            className={`mt-1 text-3xl font-semibold tracking-tight tabular-nums ${
+              total < 0 ? 'text-expense' : ''
+            }`}
+          >
+            {formatPaise(total)}
+          </p>
+          <p className="mt-1 text-sm text-subtle">
+            Across {active.length}{' '}
+            {active.length === 1 ? 'account' : 'accounts'}
+          </p>
+        </div>
+      ) : null}
 
       <section className="space-y-3">
         <h2 className="section-label">Active</h2>
@@ -79,7 +97,7 @@ export function AccountsView({
 
 function AccountList({ accounts }: Readonly<{ accounts: AccountRow[] }>) {
   return (
-    <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
       {accounts.map((account) => (
         <AccountItem key={account.id} account={account} />
       ))}
@@ -92,8 +110,6 @@ function AccountItem({ account }: Readonly<{ account: AccountRow }>) {
   const archive = useServerFn(archiveAccount)
   const unarchive = useServerFn(unarchiveAccount)
   const [error, setError] = useState<string | null>(null)
-
-  const verb = account.archived ? 'Restore' : 'Archive'
 
   const fail = (err: unknown) =>
     setError(err instanceof Error ? err.message : 'Something went wrong')
@@ -153,98 +169,14 @@ function AccountItem({ account }: Readonly<{ account: AccountRow }>) {
       >
         {formatPaise(account.balance)}
       </p>
-      <Dialog presentation="auto">
-        <DialogTrigger
-          aria-label={`${verb} ${account.name}`}
-          render={
-            <Button
-              className={`relative z-10 size-11 shrink-0 px-0 sm:size-9 ${QUIET_BUTTON}`}
-            />
-          }
-        >
-          <MoreIcon />
-        </DialogTrigger>
-        <DialogBackdrop />
-        <DialogContent className="items-center pb-[calc(env(safe-area-inset-bottom)+1.5rem)] text-center">
-          <span
-            aria-hidden="true"
-            className="grid size-12 place-items-center rounded-full bg-muted text-subtle"
-          >
-            {account.archived ? <RestoreIcon /> : <ArchiveIcon />}
-          </span>
-          <div className="flex flex-col gap-1">
-            <DialogTitle className="text-lg break-words">
-              {verb} {account.name}?
-            </DialogTitle>
-            <DialogDescription>
-              {account.archived
-                ? 'It shows up in your active accounts again, and its balance counts toward your total.'
-                : "It's hidden from your active accounts and left out of your total balance. Its transactions and history stay, and you can restore it any time."}
-            </DialogDescription>
-          </div>
-          <div className="flex w-full flex-col gap-2">
-            <DialogClose
-              data-variant="solid"
-              className="h-11"
-              onClick={() => void toggle()}
-            >
-              {verb}
-            </DialogClose>
-            <DialogClose className="h-11">Cancel</DialogClose>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <ArchiveSheet
+        name={account.name}
+        archived={account.archived}
+        onConfirm={toggle}
+        restoreNote="It shows up in your active accounts again, and its balance counts toward your total."
+        archiveNote="It's hidden from your active accounts and left out of your total balance. Its transactions and history stay, and you can restore it any time."
+      />
     </li>
-  )
-}
-
-function ArchiveIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="size-6"
-    >
-      <rect x="3" y="4" width="18" height="4" rx="1" />
-      <path d="M5 8v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8M10 12h4" />
-    </svg>
-  )
-}
-
-function RestoreIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.7"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className="size-6"
-    >
-      <path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5" />
-    </svg>
-  )
-}
-
-function MoreIcon() {
-  return (
-    <svg
-      aria-hidden="true"
-      viewBox="0 0 24 24"
-      fill="currentColor"
-      className="size-5"
-    >
-      <circle cx="5" cy="12" r="1.7" />
-      <circle cx="12" cy="12" r="1.7" />
-      <circle cx="19" cy="12" r="1.7" />
-    </svg>
   )
 }
 

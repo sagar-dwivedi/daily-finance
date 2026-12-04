@@ -28,6 +28,8 @@ export type TransactionRow = {
   id: string
   kind: TxKind
   title: string
+  /** ISO day, e.g. 2026-12-04, for grouping. */
+  day: string
   date: string
   accounts: string
   category: string | null

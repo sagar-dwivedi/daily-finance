@@ -104,13 +104,18 @@ export function toRow(
       : tx.type === 'income'
         ? 'Income'
         : 'Expense'
+  const category = tx.categoryId
+    ? (categoryNames.get(tx.categoryId) ?? null)
+    : null
   return {
     id: tx.id,
     kind: tx.type,
-    title: tx.description ?? fallback,
+    // With no note, the category says more than "Expense" does.
+    title: tx.description ?? category ?? fallback,
+    day: instantToDateInput(tx.occurredAt),
     date: formatDate(tx.occurredAt),
     accounts,
-    category: tx.categoryId ? (categoryNames.get(tx.categoryId) ?? null) : null,
+    category,
     amount: tx.amount,
   }
 }

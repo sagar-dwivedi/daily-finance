@@ -20,6 +20,7 @@ import {
 import { type SyntheticEvent, useState } from 'react'
 
 import { PageHeader } from '#/components/layout/PageHeader'
+import { ArchiveSheet } from '#/components/ui/ArchiveSheet'
 import { EmptyState } from '#/components/ui/EmptyState'
 import { Panel } from '#/components/ui/Panel'
 import { newCategoryDialog } from '#/lib/create-dialogs'
@@ -46,7 +47,7 @@ export function CategoriesView({
     <div className="space-y-6">
       <PageHeader
         title="Categories"
-        description="Label what money was for. Archived categories keep their history."
+        description="Label what money was for."
         actions={<NewCategoryDialog />}
       />
       <div className="grid items-start gap-6 lg:grid-cols-2">
@@ -108,12 +109,12 @@ function CategoryItem({ category }: Readonly<{ category: CategoryRow }>) {
   }
 
   return (
-    <li className="flex items-center justify-between gap-4 px-5 py-3">
-      <div className="min-w-0">
+    <li className="relative flex items-center gap-3 px-4 py-2 transition-colors hover:bg-muted/40 sm:px-5">
+      <div className="min-w-0 flex-1">
         <Link
           to="/transactions"
           search={{ categoryId: category.id }}
-          className={`block truncate text-sm font-medium no-underline hover:underline ${
+          className={`block truncate text-sm font-medium no-underline after:absolute after:inset-0 ${
             category.archived ? 'text-subtle' : ''
           }`}
         >
@@ -128,9 +129,13 @@ function CategoryItem({ category }: Readonly<{ category: CategoryRow }>) {
           </p>
         ) : null}
       </div>
-      <Button onClick={toggle}>
-        {category.archived ? 'Unarchive' : 'Archive'}
-      </Button>
+      <ArchiveSheet
+        name={category.name}
+        archived={category.archived}
+        onConfirm={toggle}
+        restoreNote="It shows up when you record a transaction again."
+        archiveNote="It's hidden when you record new transactions. Existing transactions keep it, and you can restore it any time."
+      />
     </li>
   )
 }

@@ -31,12 +31,15 @@ export function TransactionLine({
   amount: number
 }>) {
   return (
-    <div className="flex items-center gap-4 px-5 py-3.5">
+    <div className="flex items-center gap-3 px-4 py-3 sm:gap-4 sm:px-5 sm:py-3.5">
       <div className="min-w-0 flex-1">
         <TruncatedText text={title} className="text-sm font-medium" />
         <p
           className={`truncate text-xs text-subtle ${account ? 'md:hidden' : ''}`}
         >
+          {tag && tag !== title ? (
+            <span className="sm:hidden">{tag} · </span>
+          ) : null}
           {meta}
         </p>
       </div>
@@ -55,7 +58,7 @@ export function TransactionLine({
         </div>
       ) : null}
       <p
-        className={`w-28 shrink-0 text-right text-sm font-medium tabular-nums lg:w-36 ${TONE[kind]}`}
+        className={`shrink-0 text-right text-sm font-semibold tabular-nums sm:w-28 sm:font-medium lg:w-36 ${TONE[kind]}`}
       >
         {SIGN[kind]}
         {formatPaise(amount)}

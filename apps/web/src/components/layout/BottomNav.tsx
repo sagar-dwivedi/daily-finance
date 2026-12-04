@@ -60,19 +60,21 @@ const PAGE_ACTIONS: Record<string, { label: string; open: () => void }> = {
   },
 }
 
-const FAB = `pointer-events-auto size-15.5 shrink-0 rounded-full px-0 text-3xl shadow-lg transition-[scale] duration-150 active:scale-90 touch-manipulation [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none`
+const FAB = `pointer-events-auto size-15.5 shrink-0 rounded-full px-0 shadow-lg transition-[scale] duration-150 active:scale-90 touch-manipulation [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none`
 
 /** No tap flash and no double-tap delay; motion off when the user asks for less. */
 const TOUCH =
   'touch-manipulation [-webkit-tap-highlight-color:transparent] motion-reduce:transition-none'
 
 const EASE = 'ease-[cubic-bezier(0.32,0.72,0,1)]'
+/** A touch of overshoot, so the capsule settles on a tab instead of stopping dead. */
+const SPRING = 'ease-[cubic-bezier(0.34,1.35,0.64,1)]'
 
 /** The frosted pill. Both the full bar and the collapsed one use it. */
 const PILL =
   'rounded-full border border-line bg-surface/90 shadow-lg backdrop-blur-xl'
 
-const TAB = `relative flex h-12 items-center justify-center rounded-full text-subtle no-underline transition-[color,scale] duration-200 active:scale-95 data-[status=active]:text-ink data-[status=active]:*:fill-ink/15 ${TOUCH}`
+const TAB = `relative flex h-12 items-center justify-center rounded-full text-subtle no-underline transition-[color,scale] duration-200 active:scale-95 data-[status=active]:text-ink data-[status=active]:*:fill-ink/15 [&>svg]:transition-transform [&>svg]:duration-300 data-[status=active]:[&>svg]:-translate-y-px data-[status=active]:[&>svg]:scale-110 ${TOUCH}`
 
 // Written out so Tailwind sees every class: the capsule moves one tab per step.
 const SLIDE = [
@@ -178,7 +180,7 @@ export function BottomNav() {
           >
             <span
               aria-hidden="true"
-              className={`absolute inset-y-1.5 left-1.5 w-[calc((100%-0.75rem)/4)] rounded-full bg-muted transition-[translate,opacity] duration-300 ${EASE} motion-reduce:transition-none ${
+              className={`absolute inset-y-1.5 left-1.5 w-[calc((100%-0.75rem)/4)] rounded-full bg-muted transition-[translate,opacity] duration-400 ${SPRING} motion-reduce:transition-none ${
                 SLIDE[Math.max(current, 0)]
               } ${current < 0 ? 'opacity-0' : ''}`}
             />
@@ -208,7 +210,17 @@ export function BottomNav() {
             className={FAB}
             onClick={action.open}
           >
-            <span aria-hidden="true">+</span>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              className="size-7"
+            >
+              <path d="M12 5v14M5 12h14" />
+            </svg>
           </Button>
         ) : (
           <Button
@@ -217,7 +229,17 @@ export function BottomNav() {
             className={FAB}
             render={<Link to="/transactions/new" />}
           >
-            <span aria-hidden="true">+</span>
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              className="size-7"
+            >
+              <path d="M12 5v14M5 12h14" />
+            </svg>
           </Button>
         )}
       </div>

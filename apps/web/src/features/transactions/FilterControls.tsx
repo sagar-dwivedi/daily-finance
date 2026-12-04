@@ -118,7 +118,18 @@ export function FilterSheet({
 
   return (
     <Drawer>
-      <DrawerTrigger className="w-full">
+      <DrawerTrigger className="h-11 flex-1 gap-2">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+          className="size-4"
+        >
+          <path d="M4 7h16M7 12h10M10 17h4" />
+        </svg>
         Filters{count > 0 ? ` · ${count}` : ''}
       </DrawerTrigger>
       <DrawerBackdrop />

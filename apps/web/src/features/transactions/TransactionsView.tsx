@@ -9,11 +9,17 @@ import {
   PaginationNext,
   PaginationPrevious,
 } from '@ui-sdk/react/pagination'
-import { Tabs, TabsList, TabsTab } from '@ui-sdk/react/tabs'
+import {
+  SegmentedControl,
+  SegmentedControlIndicator,
+  SegmentedControlItem,
+} from '@ui-sdk/react/segmented-control'
 
 import { PageHeader } from '#/components/layout/PageHeader'
 import { EmptyState } from '#/components/ui/EmptyState'
 import { TransactionLine } from '#/components/ui/TransactionLine'
+import { shiftDay } from '#/lib/day'
+import { formatPaise } from '#/lib/format'
 
 import { ALL, FilterFields, FilterSheet } from './FilterControls'
 import type {
@@ -60,33 +66,46 @@ export function TransactionsView({
         description={`${list.total} ${list.total === 1 ? 'transaction' : 'transactions'}`}
       />
 
-      <Tabs
+      <SegmentedControl
+        aria-label="Transaction type"
         value={filters.type ?? ALL}
         onValueChange={(value) => update({ type: asKind(value) })}
+        className="max-sm:w-full"
       >
-        <TabsList aria-label="Transaction type">
-          {TYPE_TABS.map((tab) => (
-            <TabsTab key={tab.value} value={tab.value}>
-              {tab.label}
-            </TabsTab>
-          ))}
-        </TabsList>
-      </Tabs>
+        <SegmentedControlIndicator />
+        {TYPE_TABS.map((tab) => (
+          <SegmentedControlItem
+            key={tab.value}
+            value={tab.value}
+            className="max-sm:flex-1"
+          >
+            {tab.label}
+          </SegmentedControlItem>
+        ))}
+      </SegmentedControl>
 
       <div className="grid gap-4 panel p-4 max-md:hidden sm:grid-cols-2 lg:grid-cols-4">
         <FilterFields filters={filters} options={options} update={update} />
       </div>
-      <div className="md:hidden">
+      <div className="flex gap-2 md:hidden">
         <FilterSheet
           filters={filters}
           options={options}
           update={update}
           total={list.total}
         />
+        {active ? (
+          <Button
+            className="h-11 shrink-0"
+            onClick={() => void navigate({ search: {} })}
+          >
+            Clear
+          </Button>
+        ) : null}
       </div>
 
       {active ? (
-        <div className="flex justify-end">
+        <div className="flex justify-end max-md:hidden">
           <Button onClick={() => void navigate({ search: {} })}>
             Clear filters
           </Button>
@@ -110,9 +129,12 @@ export function TransactionsView({
       ) : (
         <div className="space-y-4">
           {groupByDate(list.rows).map((group) => (
-            <section key={group.date} className="overflow-hidden panel">
-              <h2 className="border-b border-line bg-muted/40 px-5 py-2 section-label">
-                {group.date}
+            <section key={group.day} className="overflow-hidden panel">
+              <h2 className="flex items-baseline justify-between border-b border-line bg-muted/40 px-4 py-2 section-label sm:px-5">
+                <span>{dayLabel(group, options.today)}</span>
+                <span className="normal-case tabular-nums">
+                  {formatNet(group.net)}
+                </span>
               </h2>
               <ul className="divide-y divide-line">
                 {group.rows.map((row) => (
@@ -120,7 +142,7 @@ export function TransactionsView({
                     <Link
                       to="/transactions/$id"
                       params={{ id: row.id }}
-                      className="block no-underline transition-colors hover:bg-muted/60"
+                      className="block no-underline transition-colors hover:bg-muted/60 active:bg-muted"
                     >
                       <TransactionLine
                         title={row.title}
@@ -158,8 +180,13 @@ export function TransactionsView({
                     Previous
                   </PaginationPrevious>
                 </PaginationItem>
+                <PaginationItem className="sm:hidden">
+                  <span className="px-2 text-sm text-subtle tabular-nums">
+                    {list.page} of {list.pageCount}
+                  </span>
+                </PaginationItem>
                 {items.map((item) => (
-                  <PaginationItem key={item}>
+                  <PaginationItem key={item} className="max-sm:hidden">
                     {typeof item === 'number' ? (
                       <PaginationLink data-variant="ghost" page={item} />
                     ) : (
@@ -184,13 +211,37 @@ function asKind(value: string | null): TxKind | undefined {
   return KINDS.find((kind) => kind === value)
 }
 
-/** Splits rows (already newest first) into runs that share a date. */
+type DayGroup = {
+  day: string
+  date: string
+  rows: TransactionRow[]
+  net: number
+}
+
+/** Splits rows (already newest first) into runs that share a day, with the day's net. */
 function groupByDate(rows: TransactionRow[]) {
-  const groups: { date: string; rows: TransactionRow[] }[] = []
+  const groups: DayGroup[] = []
   for (const row of rows) {
-    const last = groups.at(-1)
-    if (last?.date === row.date) last.rows.push(row)
-    else groups.push({ date: row.date, rows: [row] })
+    let group = groups.at(-1)
+    if (group?.day !== row.day) {
+      group = { day: row.day, date: row.date, rows: [], net: 0 }
+      groups.push(group)
+    }
+    group.rows.push(row)
+    if (row.kind === 'income') group.net += row.amount
+    else if (row.kind === 'expense') group.net -= row.amount
   }
   return groups
+}
+
+function dayLabel(group: DayGroup, today: string) {
+  if (group.day === today) return 'Today'
+  if (group.day === shiftDay(today, -1)) return 'Yesterday'
+  return group.date
+}
+
+/** A day with only transfers nets to nothing, so it shows no total. */
+function formatNet(net: number) {
+  if (net === 0) return ''
+  return `${net > 0 ? '+' : '−'}${formatPaise(Math.abs(net))}`
 }
