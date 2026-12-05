@@ -1,0 +1,39 @@
+apps/web/src/features/transactions/TransactionForm.tsx
+  s_2d73e153b7daed::t_bde9da5a6af39e 44
+  s_2d73e153b7daed::t_10c61e1e9bb5bf 42,127
+apps/web/src/lib/outbox.test.ts
+  s_2d73e153b7daed::t_eec1c494823a75 46-47,52,54,57,65,70-78,84-89,91,99-103
+  s_2d73e153b7daed::t_d624695a801f15 104
+apps/web/src/lib/sync.test.ts
+  s_2d73e153b7daed::t_bde9da5a6af39e 5
+  s_2d73e153b7daed::t_eec1c494823a75 1-4,6-8
+apps/web/src/features/transactions/server.ts
+  s_2d73e153b7daed::t_7085d10f744213 35
+  s_2d73e153b7daed::t_d6d81f2b3a8b7b 159-162,165,167-175
+apps/web/src/lib/outbox.ts
+  s_2d73e153b7daed::t_bde9da5a6af39e 117-118
+  s_2d73e153b7daed::t_35329f71843e26 5,92-96,99-101,103-116,121-133
+apps/web/src/lib/sync.ts
+  s_2d73e153b7daed::t_eec1c494823a75 58
+  s_2d73e153b7daed::t_b98fdd7e3102fb 1-57,59-103
+apps/web/src/components/layout/SyncStatus.tsx
+  s_2d73e153b7daed::t_835cbe645be2ee 7-8,16-23,38
+apps/web/src/features/transactions/types.ts
+  s_2d73e153b7daed::t_d9e3523d7f9017 54-63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "86c8380b76a1def401a34cd225d0ad41b47d9e5c",
+  "prompts": {},
+  "sessions": {
+    "s_2d73e153b7daed": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "3f1e088a-35f5-4d34-8a9a-77167367dc5f",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
