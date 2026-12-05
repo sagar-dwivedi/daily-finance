@@ -1,0 +1,51 @@
+apps/web/public/sw.js
+  s_15677f142bd0c6::t_96f9410548a31e 39-40,44,70
+  s_15677f142bd0c6::t_8cb585b79ed708 41-43,45-69
+apps/web/src/lib/sync.ts
+  s_15677f142bd0c6::t_359b2b9d682563 91-93,97,105
+apps/web/public/manifest.webmanifest
+  s_15677f142bd0c6::t_24132bf0dcdbfe 3,8-9
+apps/web/src/components/layout/SyncStatus.tsx
+  s_15677f142bd0c6::t_c48f4cee08c822 59,62
+  s_15677f142bd0c6::t_6a695acc18ece4 15-17
+  s_15677f142bd0c6::t_2de87de1c19634 18,21-31,35,50
+  s_15677f142bd0c6::t_58535de7b06854 20,32-34,36-39,53,60-61
+  s_15677f142bd0c6::t_b5bc1dd479d7eb 3
+  s_15677f142bd0c6::t_95997e68c34a88 19
+apps/web/src/components/layout/RouteError.tsx
+  s_15677f142bd0c6::t_cf70757c49a4c0 1,19-47
+  s_15677f142bd0c6::t_2a89a6cd94ff65 18
+apps/web/src/routes/transactions/index.tsx
+  s_15677f142bd0c6::t_6574dc6816112e 1,3,42
+apps/web/src/components/layout/AppShell.tsx
+  s_15677f142bd0c6::t_807594ec0263a9 43-56,59-64,66,69
+  s_15677f142bd0c6::t_41b117a5b6c044 17,34,42,58,148,150-156,158
+  s_15677f142bd0c6::t_762a580e51047c 39,57,67
+  s_15677f142bd0c6::t_0faf948bfb7aed 41
+  s_15677f142bd0c6::t_2defc967bbeb39 40,65,68
+  s_15677f142bd0c6::t_8af3115acbd042 71
+  s_15677f142bd0c6::t_59fa0b68868423 149,157
+apps/web/src/routes/accounts/index.tsx
+  s_15677f142bd0c6::t_90013046049fbf 1,6,13
+apps/web/src/styles.css
+  s_15677f142bd0c6::t_21e997e00a3ed3 145-151
+apps/web/src/lib/outbox.ts
+  s_15677f142bd0c6::t_bd4e303f00f0e1 44
+  s_15677f142bd0c6::t_9421757138a1f2 45-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.6.20",
+  "base_commit_sha": "726c700363baecc443d28ac8026f67e76de1a06e",
+  "prompts": {},
+  "sessions": {
+    "s_15677f142bd0c6": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2458a-b32f-79e3-8541-bd39ae80f343",
+        "model": "gpt-6-luna"
+      },
+      "human_author": "sagar-dwivedi <sagar.dw20@gmail.com>"
+    }
+  }
+}
