@@ -36,6 +36,38 @@ self.addEventListener('activate', (event) => {
   )
 })
 
+self.addEventListener('message', (event) => {
+  if (event.data?.type === 'SKIP_WAITING') self.skipWaiting()
+  if (event.data?.type === 'QUEUE_CHANGED') {
+    event.waitUntil(registerBackgroundSync())
+  }
+})
+
+self.addEventListener('sync', (event) => {
+  if (event.tag === 'daily-finance-outbox') {
+    event.waitUntil(syncOpenClients())
+  }
+})
+
+async function registerBackgroundSync() {
+  try {
+    if ('sync' in self.registration) {
+      await self.registration.sync.register('daily-finance-outbox')
+    }
+  } catch {
+    // Background Sync is optional; the open-app retry loop remains available.
+  }
+}
+
+async function syncOpenClients() {
+  const clients = await self.clients.matchAll({ type: 'window', includeUncontrolled: true })
+  if (clients.length === 0) return
+  clients.forEach((client) => client.postMessage({ type: 'SYNC_OUTBOX' }))
+  // Give a visible app time to flush. Retry later if the queue remains.
+  await new Promise((resolve) => setTimeout(resolve, 10_000))
+  await registerBackgroundSync()
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event
   if (request.method !== 'GET') return

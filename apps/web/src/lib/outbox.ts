@@ -41,6 +41,13 @@ function store(next: readonly Pending[]) {
   cache = next
   try {
     localStorage.setItem(KEY, JSON.stringify(next))
+    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+      void navigator.serviceWorker.ready
+        .then((registration) => {
+          registration.active?.postMessage({ type: 'QUEUE_CHANGED' })
+        })
+        .catch(() => undefined)
+    }
   } catch {
     // Storage full or blocked: the entry stays in memory until the page closes.
   }

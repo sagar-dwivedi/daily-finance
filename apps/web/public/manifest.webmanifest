@@ -1,9 +1,12 @@
 {
   "name": "Daily Finance",
+  "description": "Track daily transactions and keep new entries ready to sync.",
   "short_name": "Finance",
   "start_url": "/transactions/new",
   "scope": "/",
   "display": "standalone",
+  "orientation": "any",
+  "categories": ["finance", "utilities"],
   "background_color": "#131315",
   "theme_color": "#131315",
   "icons": [

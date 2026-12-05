@@ -142,6 +142,13 @@ div:not([data-ready]) > [data-slot='navigation-menu'] [data-status='active'] {
 ::view-transition-new(root) {
   animation-duration: 200ms;
 }
+/* A document reload should paint the current page directly. The router adds
+ * the "route" transition type only for in-app navigation; avoid cross-fading
+ * the server response and hydrated dashboard on a hard reload. */
+:root:not(:active-view-transition-type(route))::view-transition-old(root),
+:root:not(:active-view-transition-type(route))::view-transition-new(root) {
+  animation: none;
+}
 @media (prefers-reduced-motion: reduce) {
   [data-nav-indicator] {
     transition: none !important;

@@ -1,4 +1,4 @@
-import { useRouter, type ErrorComponentProps } from '@tanstack/react-router'
+import { Link, useRouter, type ErrorComponentProps } from '@tanstack/react-router'
 import { Button } from '@ui-sdk/react/button'
 
 /**
@@ -15,16 +15,36 @@ export function RouteError({ reset }: ErrorComponentProps) {
   }
 
   return (
-    <div role="alert" className="space-y-4 rounded-xl bg-danger-soft p-6">
-      <div className="space-y-1">
-        <h1 className="text-lg font-semibold text-danger">
-          Something went wrong
-        </h1>
-        <p className="text-sm text-ink">
-          We couldn't load this page. Try again in a moment.
-        </p>
-      </div>
-      <Button onClick={retry}>Try again</Button>
+    <div className="flex min-h-[50vh] w-full items-center py-10">
+      <section
+        role="alert"
+        className="w-full rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8"
+      >
+        <div className="mb-5 grid size-11 place-items-center rounded-full bg-danger-soft text-lg font-semibold text-danger" aria-hidden="true">
+          !
+        </div>
+        <div className="space-y-2">
+          <p className="section-label">Page unavailable</p>
+          <h1 className="text-2xl font-semibold tracking-tight">
+            We couldn’t load this page
+          </h1>
+          <p className="text-sm leading-6 text-subtle">
+            Your data is safe. Check your connection and try again, or return to
+            the overview.
+          </p>
+        </div>
+        <div className="mt-6 flex flex-wrap gap-3">
+          <Button data-variant="solid" onClick={retry}>
+            Try again
+          </Button>
+          <Button
+            data-variant="outline"
+            render={<Link to="/" />}
+          >
+            Go to overview
+          </Button>
+        </div>
+      </section>
     </div>
   )
 }

@@ -88,9 +88,13 @@ export function startSync(synced: (sent: number) => void): () => void {
   const onVisible = () => {
     if (document.visibilityState === 'visible') retry()
   }
+  const onWorkerMessage = (event: MessageEvent) => {
+    if (event.data?.type === 'SYNC_OUTBOX') retry()
+  }
   const unsubscribe = subscribe(() => schedule(failures))
   window.addEventListener('online', retry)
   document.addEventListener('visibilitychange', onVisible)
+  navigator.serviceWorker?.addEventListener('message', onWorkerMessage)
   void syncNow()
   return () => {
     clearTimeout(timer)
@@ -98,6 +102,7 @@ export function startSync(synced: (sent: number) => void): () => void {
     unsubscribe()
     window.removeEventListener('online', retry)
     document.removeEventListener('visibilitychange', onVisible)
+    navigator.serviceWorker?.removeEventListener('message', onWorkerMessage)
     onSynced = () => undefined
   }
 }

@@ -1,8 +1,6 @@
-import {
-  createFileRoute,
-  type ErrorComponentProps,
-} from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 
+import { RouteError } from '#/components/layout/RouteError'
 import { getTransactionsPage } from '#/features/transactions/server'
 import { TransactionsView } from '#/features/transactions/TransactionsView'
 import type { TransactionSearch, TxKind } from '#/features/transactions/types'
@@ -41,7 +39,7 @@ export const Route = createFileRoute('/transactions/')({
   head: () => ({ meta: [{ title: 'Transactions · Daily Finance' }] }),
   headers: () => ({ 'Cache-Control': NO_STORE }),
   component: TransactionsPage,
-  errorComponent: TransactionsError,
+  errorComponent: RouteError,
 })
 
 function TransactionsPage() {
@@ -49,14 +47,4 @@ function TransactionsPage() {
   // The page belongs to the list, not to the filters shown above it.
   const { page: _page, ...filters } = Route.useSearch()
   return <TransactionsView list={list} options={options} filters={filters} />
-}
-
-function TransactionsError({ error }: ErrorComponentProps) {
-  const message =
-    error instanceof Error ? error.message : 'Something went wrong'
-  return (
-    <p role="alert" className="rounded-xl bg-danger-soft p-5 text-danger">
-      {message}
-    </p>
-  )
 }

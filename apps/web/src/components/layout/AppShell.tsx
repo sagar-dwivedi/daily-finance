@@ -14,7 +14,7 @@ import {
   ToastRegion,
   ToastTitle,
 } from '@ui-sdk/react/toast'
-import { type ReactNode, useEffect, useRef } from 'react'
+import { type ReactNode, useEffect, useRef, useState } from 'react'
 
 import { syncThemeColor } from '#/lib/color-scheme'
 
@@ -31,12 +31,44 @@ const NAV_LINK =
   'relative z-10 rounded-md px-3 py-1.5 text-sm font-medium text-subtle transition-colors hover:text-ink data-[status=active]:text-ink'
 
 export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
+  const [updateReady, setUpdateReady] = useState(false)
   useEffect(() => syncThemeColor(), [])
   useEffect(() => {
     // Production only: the dev server's files change on every edit.
     if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-      void navigator.serviceWorker.register('/sw.js')
+      let waitingWorker: ServiceWorker | null = null
+      const applyUpdate = () =>
+        waitingWorker?.postMessage({ type: 'SKIP_WAITING' })
+      const updateReadyEvent = () => setUpdateReady(true)
+
+      void navigator.serviceWorker
+        .register('/sw.js', { updateViaCache: 'none' })
+        .then((current) => {
+          // Check for a new worker when the app is opened, even if the browser
+          // would otherwise reuse a cached copy of sw.js.
+          void current.update()
+          current.addEventListener('updatefound', () => {
+            const installing = current.installing
+            installing?.addEventListener('statechange', () => {
+              if (
+                installing.state === 'installed' &&
+                navigator.serviceWorker.controller
+              ) {
+                waitingWorker = installing
+                updateReadyEvent()
+              }
+            })
+          })
+        })
+        .catch(() => undefined)
+
+      window.addEventListener('pwa-apply-update', applyUpdate)
+      return () => {
+        waitingWorker = null
+        window.removeEventListener('pwa-apply-update', applyUpdate)
+      }
     }
+    return undefined
   }, [])
   useNavShortcuts()
   const navBox = useRef<HTMLDivElement>(null)
@@ -113,6 +145,17 @@ export function AppShell({ children }: Readonly<{ children: ReactNode }>) {
         id="main"
         className="mx-auto max-w-[1600px] px-4 py-6 max-md:pb-28 sm:px-6 sm:py-8 lg:px-10 lg:py-10"
       >
+        {updateReady ? (
+          <output className="mb-4 flex items-center justify-between gap-3 panel p-3 text-sm">
+            <span>An app update is ready.</span>
+            <Button
+              className="h-9 shrink-0"
+              onClick={() => window.dispatchEvent(new Event('pwa-apply-update'))}
+            >
+              Update now
+            </Button>
+          </output>
+        ) : null}
         <SyncStatus />
         {children}
       </main>
