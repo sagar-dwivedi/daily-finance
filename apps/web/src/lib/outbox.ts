@@ -2,7 +2,7 @@
 // phone, and go out when it can: each carries its own id, so sending one twice
 // records it once. Browser only.
 
-import type { NewTransaction } from '#/features/transactions/types'
+import type { NewTransaction, SendResult } from '#/features/transactions/types'
 
 export type Pending = {
   /** Same as `draft.id`; the key for sending and for discarding. */
@@ -89,38 +89,48 @@ export function isNetworkError(error: unknown): boolean {
   )
 }
 
-let running: Promise<number> | null = null
+export type FlushResult = {
+  sent: number
+  /** True when the laptop couldn't take the rest right now, so try again later. */
+  blocked: boolean
+}
 
 /**
- * Sends the queue, oldest first, and returns how many went through. It stops
- * at the first unreachable-laptop failure (the rest would fail too); an entry
- * the laptop refuses is marked and skipped.
+ * Sends the queue, oldest first. It stops at the first sign the laptop can't
+ * take entries right now (the rest would fail too); an entry the laptop
+ * refuses is marked and skipped.
  */
-export function flush(send: (draft: NewTransaction) => Promise<unknown>) {
-  running ??= (async () => {
-    let sent = 0
-    for (const item of pending()) {
-      if (item.error) continue
-      try {
-        await send(item.draft)
-        discard(item.id)
-        sent += 1
-      } catch (error) {
-        if (isNetworkError(error)) break
-        const message =
-          error instanceof Error ? error.message : 'Something went wrong'
-        store(
-          pending().map((p) =>
-            p.id === item.id ? { ...p, error: message } : p,
-          ),
-        )
+export async function flush(
+  send: (draft: NewTransaction) => Promise<SendResult>,
+): Promise<FlushResult> {
+  let sent = 0
+  for (const item of pending()) {
+    if (item.error) continue
+    let result: SendResult
+    try {
+      result = await send(item.draft)
+    } catch (error) {
+      if (isNetworkError(error)) return { sent, blocked: true }
+      // Thrown by the server before it tried (a field it doesn't accept).
+      result = {
+        status: 'refused',
+        message:
+          error instanceof Error ? error.message : 'Something went wrong',
       }
     }
-    return sent
-  })().finally(() => {
-    running = null
-  })
-  return running
+    if (result.status === 'retry') return { sent, blocked: true }
+    if (result.status === 'done') {
+      discard(item.id)
+      sent += 1
+    } else {
+      mark(item.id, result.message)
+    }
+  }
+  return { sent, blocked: false }
+}
+
+function mark(id: string, error: string) {
+  store(pending().map((item) => (item.id === id ? { ...item, error } : item)))
 }
 
 /** For tests: forget the in-memory copy so the next read loads from storage. */

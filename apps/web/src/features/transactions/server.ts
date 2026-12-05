@@ -32,6 +32,7 @@ import type {
   EditTransaction,
   FormOptions,
   NewTransaction,
+  SendResult,
   TransactionDraft,
   TransactionSearch,
   TransactionsData,
@@ -155,15 +156,23 @@ export const getTransactionForEdit = createServerFn({ method: 'GET' })
     }
   })
 
+/**
+ * Records a new transaction. Answers with how it ended instead of throwing, so
+ * a phone that is queueing entries can tell "try again later" from "no".
+ */
 export const createTransaction = createServerFn({ method: 'POST' })
   .validator((input: unknown): NewTransaction => parseTransaction(input))
-  .handler(async ({ data }) => {
+  .handler(async ({ data }): Promise<SendResult> => {
     noStore()
-    const tx = await apiPost<TransactionResponse>(
-      '/transactions',
-      toCreateBody(data),
-    )
-    return { id: tx.id }
+    try {
+      await apiPost<TransactionResponse>('/transactions', toCreateBody(data))
+      return { status: 'done' }
+    } catch (error) {
+      if (!(error instanceof ApiError)) throw error
+      return error.status >= 500
+        ? { status: 'retry' }
+        : { status: 'refused', message: error.message }
+    }
   })
 
 export const updateTransaction = createServerFn({ method: 'POST' })

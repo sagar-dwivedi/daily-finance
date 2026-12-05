@@ -51,6 +51,16 @@ export type FormOptions = {
   categories: FormCategory[]
 }
 
+/**
+ * How an entry sent to the laptop ended. "retry" means the laptop or its
+ * service was unavailable, so the same entry may be sent again later; "refused"
+ * means it was understood and rejected, so sending it again won't help.
+ */
+export type SendResult =
+  | { status: 'done' }
+  | { status: 'retry' }
+  | { status: 'refused'; message: string }
+
 /** What the form submits for a new transaction. Amount is rupees as typed. */
 export type NewTransaction = {
   /** Made by the client for a new entry, so a retry records it once. */

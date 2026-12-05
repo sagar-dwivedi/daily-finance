@@ -39,13 +39,9 @@ import { LOCALE } from '#/lib/format'
 import { parseRupees } from '#/lib/money'
 import { newId } from '#/lib/new-id'
 import { notify } from '#/lib/notify'
-import { enqueue, isNetworkError } from '#/lib/outbox'
+import { submit } from '#/lib/sync'
 
-import {
-  createTransaction,
-  deleteTransaction,
-  updateTransaction,
-} from './server'
+import { deleteTransaction, updateTransaction } from './server'
 import type {
   FormAccount,
   FormCategory,
@@ -71,7 +67,6 @@ export function TransactionForm(props: Props) {
   const { options, initial } = props
   const router = useRouter()
   const navigate = useNavigate()
-  const create = useServerFn(createTransaction)
   const update = useServerFn(updateTransaction)
   const remove = useServerFn(deleteTransaction)
 
@@ -129,15 +124,7 @@ export function TransactionForm(props: Props) {
     try {
       parseRupees(draft.amount) // reject bad amounts before the round trip
       if (props.mode === 'create') {
-        const entry = { ...draft, id: entryId.current }
-        try {
-          // A laptop that isn't answering shouldn't leave the phone waiting.
-          await create({ data: entry, signal: AbortSignal.timeout(8000) })
-        } catch (err) {
-          if (!isNetworkError(err)) throw err
-          enqueue(entry)
-          queued = true
-        }
+        queued = (await submit({ ...draft, id: entryId.current })) === 'queued'
         entryId.current = newId()
       } else {
         await update({

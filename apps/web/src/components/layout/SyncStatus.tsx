@@ -2,47 +2,25 @@ import { useRouter } from '@tanstack/react-router'
 import { Button } from '@ui-sdk/react/button'
 import { useEffect, useSyncExternalStore } from 'react'
 
-import { createTransaction } from '#/features/transactions/server'
 import { formatPaise } from '#/lib/format'
 import { notify } from '#/lib/notify'
-import { discard, flush, pending, serverPending, subscribe } from '#/lib/outbox'
-
-type Router = ReturnType<typeof useRouter>
-
-async function syncNow(router: Router) {
-  const sent = await flush((draft) =>
-    createTransaction({ data: draft, signal: AbortSignal.timeout(8000) }),
-  )
-  if (sent === 0) return
-  await router.invalidate({ sync: true })
-  notify(`${sent} ${sent === 1 ? 'entry' : 'entries'} synced`)
-}
+import { discard, pending, serverPending, subscribe } from '#/lib/outbox'
+import { startSync, syncNow } from '#/lib/sync'
 
 /** Entries saved on this phone while the laptop was out of reach, and a way to send them now. */
 export function SyncStatus() {
   const router = useRouter()
   const items = useSyncExternalStore(subscribe, pending, serverPending)
   const waiting = items.filter((item) => !item.error).length
-  const hasWaiting = waiting > 0
 
-  // Try when the app opens, when the phone comes back online or into view, and
-  // every half minute while something waits (home Wi-Fi may come and go).
-  useEffect(() => {
-    if (!hasWaiting) return undefined
-    const run = () => void syncNow(router)
-    run()
-    const timer = setInterval(run, 30_000)
-    const onVisible = () => {
-      if (document.visibilityState === 'visible') run()
-    }
-    window.addEventListener('online', run)
-    document.addEventListener('visibilitychange', onVisible)
-    return () => {
-      clearInterval(timer)
-      window.removeEventListener('online', run)
-      document.removeEventListener('visibilitychange', onVisible)
-    }
-  }, [hasWaiting, router])
+  useEffect(
+    () =>
+      startSync(async (sent) => {
+        await router.invalidate({ sync: true })
+        notify(`${sent} ${sent === 1 ? 'entry' : 'entries'} synced`)
+      }),
+    [router],
+  )
 
   if (items.length === 0) return null
   return (
@@ -57,7 +35,7 @@ export function SyncStatus() {
             : 'Some entries need your attention'}
         </p>
         {waiting > 0 ? (
-          <Button className="h-9 shrink-0" onClick={() => void syncNow(router)}>
+          <Button className="h-9 shrink-0" onClick={() => void syncNow()}>
             Sync now
           </Button>
         ) : null}
